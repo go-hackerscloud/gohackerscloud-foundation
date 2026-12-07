@@ -14,6 +14,12 @@ Yes, Foundation's publicly accessible educational lessons and learning resources
 
 Not necessarily. The 13-track directory includes practical tracks, learning resources and challenges. Read individual Academy lesson pages to see whether a specific environment is provisioned and what access is required.
 
+## Do GHC Labs offer a real Kali Linux desktop or only a terminal?
+
+Both workspace types are part of the GHC Labs approach. Use real browser terminal commands for CLI-based exercises. Where a lab is desktop-enabled, it provides a real graphical Kali Linux session through the browser for GUI-dependent work. Availability depends on the assigned lab; a simulated preview is not a live desktop or terminal.
+
+The planned free Foundation Playground will include selected terminal and desktop exercises, while the planned Academy Studio enhancements will support advanced scenarios and DevSecOps workspaces. Both will use controlled isolated environments and resource limits. The free hosted playground is not yet available; existing Academy access rules remain unchanged.
+
 ## Do I need an expensive laptop?
 
 Many supported Academy labs are browser-accessible and preconfigured, reducing local setup requirements. You still need a suitable device, stable connection and a modern browser; some advanced or third-party exercises may have separate needs. Check the specific lesson.
