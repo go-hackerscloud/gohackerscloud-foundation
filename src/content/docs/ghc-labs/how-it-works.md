@@ -18,6 +18,12 @@ Open the [Academy tracks directory](https://academy.gohackerscloud.com/tracks/) 
 
 For each lab, identify the objective, prerequisites, intended target, environment type, expected observations and completion criteria. If a lesson has no provisioned lab, use its reading or practice instructions; a track alone does not guarantee one.
 
+### Choose the appropriate workspace
+
+For command-line exercises, use the existing real browser terminal. For GUI-dependent exercises, use the real browser-accessible Kali Linux desktop when the assigned lab offers it. Follow the lesson's instructions; do not run student commands on a platform administration server or assume that every lab has a desktop.
+
+The planned free Foundation DevSecOps Playground and advanced paid Academy Studio edition will reuse approved GHC Labs environments with terminal, desktop and DevSecOps workspace modes selected by the lesson. The free playground and Studio enhancements are not yet released; current Academy authentication and membership requirements are unchanged.
+
 ### 3 — Authenticate and launch
 
 Follow the official Academy access and membership process. For supported lessons, the platform can provision an isolated practice environment and expose appropriate terminal or desktop tools. If launch is unavailable, follow the documented support process rather than attempting to bypass access controls.
