@@ -62,3 +62,22 @@ for(const [route,primary] of [['career-paths',ghcCareerURL],['certification-path
  }
 }
 console.log('P2.4 static journey checks passed: actual homepage, curriculum, stage, weekly, Core IT and role card destinations. Interactive browser checks remain separate.');
+
+
+// P3.1: optional Academy discovery follows free resources, never gates them.
+for(const route of ['/','/curriculum/']){
+ const markup=html(route);
+ const panel=[...markup.matchAll(/<section\b[^>]*>[\s\S]*?<\/section>/g)].map(m=>m[0]).filter(section=>hasClass(section.slice(0,section.indexOf('>')+1),'ghc-academy-discovery'));
+ // The panel contains no nested sections; assert exact actions even if another
+ // component elsewhere also links to the same destination.
+ assert.equal(panel.length,1,'One optional Academy panel on '+route);
+ same(links(panel[0]),['/ghc-labs/','https://gohackerscloud.com/hands-on-cybersecurity-labs','/ghc-labs/track-selection/','/ghc-labs/how-it-works/','/ghc-labs/faq/'],'Academy discovery destinations '+route);
+ assert.ok(panel[0].includes('Foundation remains free.')&&panel[0].includes('separate and subject to their own terms.'),'Separate access disclosure required');
+ for(const href of links(panel[0]).filter(h=>h.startsWith('/')))html(href);
+}
+const component=readFileSync('src/components/FoundationAcademyDiscovery.astro','utf8');
+assert.ok(!/<script\b|<form\b|\b(?:fetch|sendBeacon|localStorage|XMLHttpRequest)\b/.test(component),'Discovery must remain navigation only');
+for(const [path,preceding] of [['src/content/docs/index.mdx','<FoundationResourceHub />'],['src/content/docs/curriculum/index.mdx','<FoundationLessonDirectory />']]){
+ const source=readFileSync(path,'utf8');
+ assert.ok(source.indexOf(preceding)>=0&&source.indexOf('<FoundationAcademyDiscovery />')>source.indexOf(preceding),'Free learning comes before optional Academy discovery');
+}
