@@ -112,3 +112,19 @@ body:has(.ghc-study-plan-marker) .content-panel h1 {
 }
 
 /* Remaining technical lessons preserve their original reading width. */
+
+/* P2.1: match Foundation Home's cyan accent on Curriculum only.
+   Do not change sidebar structure, lesson typography or other pages. */
+body:has(.ghc-curriculum-hub-marker){
+  --sl-color-accent-low:#e4f6fb;
+  --sl-color-accent:#1381a8;
+  --sl-color-accent-high:#086386;
+}
+:root[data-theme="dark"] body:has(.ghc-curriculum-hub-marker){
+  --sl-color-accent-low:#12374b;
+  --sl-color-accent:#66dbf2;
+  --sl-color-accent-high:#a3e9f5;
+}
+body:has(.ghc-curriculum-hub-marker) #lesson-directory{
+  scroll-margin-top:calc(var(--sl-nav-height,4rem) + 1rem);
+}
