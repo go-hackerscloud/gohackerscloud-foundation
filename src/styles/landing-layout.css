@@ -136,3 +136,17 @@ body:has(.ghc-stage-hub),body:has(.ghc-guided-next),body:has(.ghc-study-card-dir
 :root[data-theme="dark"] body:has(.ghc-stage-hub),:root[data-theme="dark"] body:has(.ghc-guided-next),:root[data-theme="dark"] body:has(.ghc-study-card-directory),:root[data-theme="dark"] body:has(.ghc-route-directory),:root[data-theme="dark"] body:has(.ghc-challenge){
   --sl-color-accent-low:#12374b;--sl-color-accent:#66dbf2;--sl-color-accent-high:#a3e9f5;
 }
+
+/* P5.1: support user motion/contrast preferences within public learning components.
+   Do not override the browser's forced-color palette. */
+@media (prefers-reduced-motion: reduce) {
+  .ghc-ecosystem-card:hover,.ghc-discovery-card:hover,.foundation-module-card:hover {transform:none}
+  .ghc-ecosystem-card,.ghc-discovery-card,.foundation-module-card,.foundation-directory-arrow {transition:none}
+}
+@media (forced-colors: active) {
+  :is(.ghc-local-learning,.ghc-bookmarks,.foundation-directory,.foundation-explorer,.ghc-challenge) :is(a,button,input,select,summary):focus-visible {
+    outline:3px solid Highlight;outline-offset:3px;
+  }
+  .foundation-explorer [aria-pressed="true"] {border:2px solid Highlight;text-decoration:underline}
+  :is(.ghc-local-learning,.ghc-bookmarks,.foundation-directory,.ghc-challenge) progress {accent-color:auto}
+}

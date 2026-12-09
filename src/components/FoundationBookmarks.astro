@@ -20,11 +20,12 @@ const {modules}=Astro.props;
  </div>
  <div class="ghc-bookmarks-resume">
   <strong>Continue learning</strong>
-  <p data-bookmark-next-title>No next resource selected.</p>
+  <p data-bookmark-next-title role="status" aria-atomic="true">No next resource selected.</p>
   <a data-bookmark-resume hidden>Open selected resource →</a>
   <button type="button" data-bookmark-unset disabled>Clear next resource</button>
  </div>
  <h4>My bookmarks (<span data-bookmark-count>0</span>)</h4>
+ <p class="ghc-bookmark-announcement" data-bookmark-announcement role="status" aria-atomic="true"></p>
  <p data-bookmark-empty>No bookmarks yet.</p>
  <ul data-bookmark-list></ul>
  <label class="ghc-bookmarks-save"><input type="checkbox" data-bookmark-save disabled /> Save and restore my bookmarks and next resource in this browser</label>
@@ -45,6 +46,7 @@ for(const root of document.querySelectorAll('[data-foundation-bookmarks]')){
  const list=root.querySelector('[data-bookmark-list]');
  const empty=root.querySelector('[data-bookmark-empty]');
  const count=root.querySelector('[data-bookmark-count]');
+ const announcement=root.querySelector('[data-bookmark-announcement]');
  const save=root.querySelector('[data-bookmark-save]');
  const clear=root.querySelector('[data-bookmark-clear]');
  const status=root.querySelector('[data-bookmark-status]');
@@ -72,6 +74,7 @@ for(const root of document.querySelectorAll('[data-foundation-bookmarks]')){
   edits.set(id,checked);
   state=editBookmark(state,id,checked,validIds);
   persist();render();
+  if(announcement)announcement.textContent=(checked?'Bookmarked: ':'Removed bookmark: ')+resources.get(id).title;
  };
  const render=()=>{
   renderSelection();
@@ -90,7 +93,13 @@ for(const root of document.querySelectorAll('[data-foundation-bookmarks]')){
    link.href=resource.href;link.textContent=resource.title;
    const remove=document.createElement('button');
    remove.type='button';remove.textContent='Remove';remove.setAttribute('aria-label','Remove bookmark: '+resource.title);
-   remove.addEventListener('click',()=>{updateBookmark(id,false);select.focus();});
+   remove.addEventListener('click',()=>{
+    const index=state.bookmarks.indexOf(id);
+    updateBookmark(id,false);
+    const buttons=list.querySelectorAll('button');
+    const target=buttons[Math.min(index,buttons.length-1)];
+    if(target instanceof HTMLButtonElement)target.focus();else select.focus();
+   });
    row.append(link,remove);list.append(row);
   }
  };
@@ -102,7 +111,7 @@ for(const root of document.querySelectorAll('[data-foundation-bookmarks]')){
   if(!validIds.has(select.value))return;
   nextEdit=select.value;state=selectNextResource(state,nextEdit,validIds);persist();render();
  });
- unset.addEventListener('click',()=>{nextEdit=null;state=selectNextResource(state,null,validIds);persist();render();});
+ unset.addEventListener('click',()=>{nextEdit=null;state=selectNextResource(state,null,validIds);persist();render();select.focus();});
  save.addEventListener('change',()=>{
   if(save.checked){
    try{
@@ -150,4 +159,5 @@ for(const root of document.querySelectorAll('[data-foundation-bookmarks]')){
 .ghc-bookmarks-save{display:flex;align-items:center;gap:.65rem;min-height:44px}
 .ghc-bookmarks-save input{width:18px;height:18px;flex:none;accent-color:var(--sl-color-accent)}
 .ghc-bookmarks :is(a,button,input,select):focus-visible{outline:3px solid var(--sl-color-accent);outline-offset:3px}
+.ghc-bookmark-announcement{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 </style>
