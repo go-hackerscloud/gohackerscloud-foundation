@@ -1,24 +1,43 @@
 ---
 import {foundationModules, foundationGroups} from '../data/foundation-modules.mjs';
 const featured = Astro.props.featured === true;
+const moduleIcons = {
+  '00':'M4 4h16v16H4z M8 8h8 M8 12h8 M8 16h5',
+  '01':'M3 4h18v12H3z M8 20h8 M12 16v4',
+  '02':'M9 3h6v6H9z M3 15h6v6H3z M15 15h6v6h-6z M12 9v3 M6 15v-3h12v3',
+  '03':'M3 4h18v16H3z M7 8l4 4-4 4 M13 16h4',
+  '04':'M3 4h18v16H3z M12 4v16 M3 12h18',
+  '05':'M9 6l-6 6 6 6 M15 6l6 6-6 6 M14 4l-4 16',
+  '06':'M6 6v12 M6 12c8 0 12-2 12-6 M4 4h4v4H4z M4 16h4v4H4z M16 4h4v4h-4z',
+  '07':'M6 18h12a4 4 0 0 0 .5-8A6 6 0 0 0 7 8a5 5 0 0 0-1 10z',
+  '08':'M12 3l8 3v6c0 5-5 8-8 9-3-1-8-4-8-9V6z M8 12l3 3 5-6',
+  '09':'M3 12h9 M7 12v4 M12 12a5 5 0 1 1 10 0 5 5 0 0 1-10 0z',
+  '10':'M5 10h14v11H5z M8 10V7a4 4 0 0 1 8 0v3 M12 14v3',
+  '11':'M3 4h18v16H3z M3 8h18 M8 12l-2 2 2 2 M16 12l2 2-2 2',
+  '12':'M3 4h18v13H3z M8 21h8 M12 17v4 M6 12h3l2-4 3 7 2-3h2',
+  '13':'M3 7h18v14H3z M8 7V4h8v3 M3 12h18',
+  '14':'M12 3l2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5z',
+  '15':'M12 3v18 M5 6h14 M7 6l-4 8h8z M17 6l-4 8h8z M8 21h8',
+};
 const featuredIds = new Set(['00','01','02','03','07','08']);
 const groups = foundationGroups.map(group=>({
   ...group,
   modules: foundationModules.filter(module=>module.category===group.id && (!featured || featuredIds.has(module.id))),
 })).filter(group=>group.modules.length);
 ---
-<div class:list={["foundation-explorer",{"foundation-explorer-featured": featured}]} data-foundation-explorer id="foundation-modules">
+<div class:list={["foundation-explorer",{"foundation-explorer-featured": featured,"foundation-explorer-premium": !featured}]} data-foundation-explorer id="foundation-modules">
   {!featured && (
     <div class="foundation-controls">
+      <h2 class="foundation-explorer-title">Explore the Foundation curriculum</h2>
       <label for="foundation-module-search">Find a Foundation module</label>
       <input id="foundation-module-search" data-module-search type="search" autocomplete="off" placeholder="Search Linux, cloud, networking, security…" />
       <div class="foundation-filters" role="group" aria-label="Filter Foundation modules">
-        <button type="button" data-module-filter="all" aria-pressed="true">All 16</button>
+        <button type="button" data-module-filter="all" aria-pressed="true">All {foundationModules.length}</button>
         <button type="button" data-module-filter="core" aria-pressed="false">Core IT</button>
         <button type="button" data-module-filter="security" aria-pressed="false">Cloud & security</button>
         <button type="button" data-module-filter="professional" aria-pressed="false">Professional</button>
       </div>
-      <p class="foundation-module-count" data-module-count role="status">Showing all 16 modules</p>
+      <p class="foundation-module-count" data-module-count role="status">Showing all {foundationModules.length} modules</p>
     </div>
   )}
   {groups.map(group=>(
@@ -30,11 +49,13 @@ const groups = foundationGroups.map(group=>({
       <div class="foundation-module-grid" data-module-count={group.modules.length}>
         {group.modules.map(module=>(
           <a class="foundation-module-card" data-module-card data-module-category={module.category} data-module-query={`${module.id} ${module.title} ${module.description}`.toLowerCase()} href={module.link} aria-label={`Start module ${module.id}: ${module.title}`}>
+            {!featured && <span class="foundation-module-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d={moduleIcons[module.id]} /></svg></span>}
             <span class="foundation-module-tag"><span>MODULE {module.id}</span><span>FREE</span></span>
             <strong>{module.title}</strong>
+            {!featured && <span class="foundation-module-meta">Free access · Self-paced</span>}
             <span class="foundation-module-desc">{module.description}</span>
-            <span class="foundation-module-outcome"><b>You'll practise:</b> {module.outcome}</span>
-            <span class="foundation-module-go">Start this module <span aria-hidden="true">→</span></span>
+            <span class="foundation-module-outcome"><b>{featured ? "You'll practise:" : 'Learning outcome'}</b> {module.outcome}</span>
+            <span class="foundation-module-go">{featured ? "Start this module" : "Start learning"} <span aria-hidden="true">→</span></span>
           </a>
         ))}
       </div>
@@ -110,4 +131,22 @@ for (const root of document.querySelectorAll('[data-foundation-explorer]')) {
 @media(max-width:1050px){.foundation-module-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.foundation-module-grid,.foundation-explorer-featured .foundation-module-grid{grid-template-columns:1fr}.foundation-controls{padding:1rem}}
 @media(prefers-reduced-motion:reduce){.foundation-module-card{transition:none}}
+/* Premium presentation is scoped to the full curriculum explorer, not homepage cards. */
+.foundation-explorer-premium{container-type:inline-size;scroll-margin-top:calc(var(--sl-nav-height,4rem) + 1rem)}
+.foundation-explorer-premium .foundation-explorer-title{font-size:clamp(1.2rem,2vw,1.65rem);line-height:1.25;margin:0!important}
+.foundation-explorer-premium .foundation-controls input{max-width:none}
+.foundation-explorer-premium .foundation-filters button{min-height:44px}
+.foundation-explorer-premium .foundation-module-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+.foundation-explorer-premium .foundation-module-card{padding:1.15rem;gap:.65rem;background:var(--sl-color-bg);border-radius:16px}
+.foundation-module-icon{width:44px;height:44px;display:grid;place-items:center;border-radius:11px;background:var(--sl-color-accent-low);color:var(--sl-color-accent-high)}
+.foundation-module-icon svg{width:25px;height:25px}
+.foundation-explorer-premium .foundation-module-tag span:last-child{padding:.2rem .5rem;border-radius:6px;background:var(--sl-color-accent-low)}
+.foundation-explorer-premium .foundation-module-card strong{font-size:1.15rem;line-height:1.3}
+.foundation-module-meta{font-size:.72rem;color:var(--sl-color-gray-2);line-height:1.5}
+.foundation-explorer-premium .foundation-module-outcome{padding:.75rem;border:0;border-radius:9px;background:var(--sl-color-bg-nav);line-height:1.55}
+.foundation-explorer-premium .foundation-module-outcome b{display:block;margin:0 0 .3rem;font-size:.68rem;letter-spacing:.06em;text-transform:uppercase}
+.foundation-explorer-premium .foundation-module-go{display:flex;align-items:center;justify-content:space-between;min-height:44px;padding:.65rem .8rem;border-radius:8px;background:var(--sl-color-accent-low)}
+@container(max-width:36rem){.foundation-explorer-premium .foundation-module-grid{grid-template-columns:1fr}}
+@media(max-width:600px){.foundation-explorer-premium .foundation-module-grid{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.foundation-module-card:hover{transform:none}}
 </style>
