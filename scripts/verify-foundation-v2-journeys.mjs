@@ -111,3 +111,21 @@ const preparationSource=readFileSync('src/components/FoundationPreparationDiscov
 assert.ok(!/<script\b|<form\b|<iframe\b|\b(?:fetch|sendBeacon|localStorage|XMLHttpRequest)\b/.test(preparationSource),'Preparation discovery must remain navigation only');
 const studyPlanSource=readFileSync('src/content/docs/study-plan/index.mdx','utf8');
 assert.ok(studyPlanSource.indexOf('<FoundationStudyCards variant="plan" />')>=0&&studyPlanSource.indexOf('<FoundationPreparationDiscovery />')>studyPlanSource.indexOf('<FoundationStudyCards variant="plan" />'),'Free weekly resources precede optional product discovery');
+
+
+// P3.4: research-product discovery is not a live launch or commercial entitlement.
+const innovationAbout=html('/about-gohackerscloud/');
+const innovationCards=articles(innovationAbout,'ghc-innovation-card');
+assert.equal(innovationCards.length,2,'Exactly two innovation product cards');
+for(const [id,status,destination] of [['studio','Restricted proof of concept','/ghc-labs/'],['voice','In development · restricted access','/curriculum/']]){
+ const card=innovationCards.find(t=>attr(t.slice(0,t.indexOf('>')+1),'data-innovation-product')===id);
+ assert.ok(card,'Missing innovation card '+id);
+ assert.ok(card.includes(status),'Restricted product status missing '+id);
+ same(links(card,'ghc-innovation-link'),[destination],'Only existing learning destination '+id);
+ html(destination);
+}
+assert.ok(innovationAbout.includes('No purchase, beta enrollment or live product launch is offered through these cards.'));
+for(const route of ['/','/curriculum/','/ghc-labs/'])assert.equal(articles(html(route),'ghc-innovation-card').length,0,'Keep research cards off learner conversion pages');
+const innovationSource=readFileSync('src/components/FoundationInnovation.astro','utf8');
+assert.ok(!/<script\b|<iframe\b|<form\b|\b(?:fetch|sendBeacon|localStorage|XMLHttpRequest)\b/.test(innovationSource),'No runtime, form or tracking integration');
+assert.ok(!/https?:\/\//.test(innovationSource),'No external product launch destination before public release approval');
