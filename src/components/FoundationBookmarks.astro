@@ -21,7 +21,7 @@ const {modules}=Astro.props;
  <div class="ghc-bookmarks-resume">
   <strong>Continue learning</strong>
   <p data-bookmark-next-title role="status" aria-atomic="true">No next resource selected.</p>
-  <a data-bookmark-resume hidden>Open selected resource →</a>
+  <a data-bookmark-resume href="#lesson-directory" hidden>Open selected resource →</a>
   <button type="button" data-bookmark-unset disabled>Clear next resource</button>
  </div>
  <h4>My bookmarks (<span data-bookmark-count>0</span>)</h4>
@@ -81,7 +81,7 @@ for(const root of document.querySelectorAll('[data-foundation-bookmarks]')){
   const selected=resources.get(state.next);
   nextTitle.textContent=selected?selected.title:'No next resource selected.';
   resume.hidden=!selected;unset.disabled=!selected;
-  if(selected)resume.href=selected.href;else resume.removeAttribute('href');
+  resume.href=selected?selected.href:'#lesson-directory';
   count.textContent=String(state.bookmarks.length);
   empty.hidden=state.bookmarks.length>0;
   list.replaceChildren();
