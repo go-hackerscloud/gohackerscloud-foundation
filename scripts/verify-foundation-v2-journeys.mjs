@@ -216,3 +216,37 @@ const resourceSource=readFileSync('src/components/FoundationLessonDirectory.astr
 assert.ok(!/<iframe\b|<form\b|\b(?:fetch|sendBeacon|XMLHttpRequest|dataLayer|gtag|fbq|innerHTML)\b/.test(resourceSource),'Resource review does not send or render saved data as HTML');
 assert.ok(!resourceSource.includes(learningStorageKey),'Do not modify module review storage');
 console.log('P4.2 resource review state and static controls passed; browser interactions require separate verification.');
+
+
+// P4.3: manual bookmark and exact resource resume, isolated from all prior review records.
+const {bookmarkStorageKey,normalizeBookmarks,editBookmark,selectNextResource,mergeBookmarkEdits}=await import('../src/data/foundation-bookmarks.mjs');
+assert.notEqual(bookmarkStorageKey,learningStorageKey);
+assert.notEqual(bookmarkStorageKey,resourceReviewKey);
+assert.notEqual(bookmarkStorageKey,'ghc-foundation-seven-day-challenge-v1');
+assert.deepEqual(normalizeBookmarks({version:1,bookmarks:['lesson/a','lesson/a','stale',null],next:'https://example.invalid/'},validResourceIds),{version:1,bookmarks:['lesson/a'],next:null});
+assert.deepEqual(normalizeBookmarks({version:2,bookmarks:['lesson/a'],next:'lesson/b'},validResourceIds),{version:1,bookmarks:[],next:null});
+let savedBookmarks=editBookmark(null,'lesson/a',true,validResourceIds);
+assert.deepEqual(editBookmark(savedBookmarks,'lesson/a',true,validResourceIds),savedBookmarks);
+assert.deepEqual(editBookmark(savedBookmarks,'stale',true,validResourceIds),savedBookmarks);
+savedBookmarks=selectNextResource(savedBookmarks,'lesson/a',validResourceIds);
+assert.deepEqual(selectNextResource(savedBookmarks,'stale',validResourceIds),savedBookmarks);
+assert.deepEqual(mergeBookmarkEdits(savedBookmarks,new Map([['lesson/a',false],['lesson/b',true]]),undefined,validResourceIds),{version:1,bookmarks:['lesson/b'],next:'lesson/a'});
+assert.deepEqual(mergeBookmarkEdits(savedBookmarks,new Map(),null,validResourceIds),{version:1,bookmarks:['lesson/a'],next:null});
+assert.deepEqual(mergeBookmarkEdits(savedBookmarks,new Map(), 'lesson/b',validResourceIds),{version:1,bookmarks:['lesson/a'],next:'lesson/b'});
+const bookmarkSelect=[...localMarkup.matchAll(/<select\b[^>]*>[\s\S]*?<\/select>/g)].map(m=>m[0]).find(t=>/\sdata-bookmark-select(?:\s|=|>)/.test(t.slice(0,t.indexOf('>')+1)));
+assert.ok(bookmarkSelect,'Bookmark resource selector exists');
+const bookmarkOptions=tags(bookmarkSelect,'option').map(t=>attr(t,'value')).filter(Boolean);
+same(bookmarkOptions.map(id=>'/'+id+'/'),resourceLinks,'Bookmark options exactly match actual published resource routes');
+assert.equal(new Set(bookmarkOptions).size,resourceLinks.length,'Each resource can be bookmarked exactly once');
+assert.equal(tags(bookmarkSelect,'optgroup').length,foundationModules.length);
+assert.ok(/\sdisabled(?:\s|=|>)/.test(bookmarkSelect.slice(0,bookmarkSelect.indexOf('>')+1)),'Selector is disabled without JavaScript');
+assert.equal(tags(localMarkup,'div').filter(t=>hasClass(t,'ghc-bookmarks')).length,1);
+assert.ok(localMarkup.includes('id="my-bookmarks"')&&localMarkup.includes('id="resource-review"'));
+same(links(localMarkup,'ghc-learning-shortcut'),['#resource-review','#my-bookmarks','/7-day-challenge/'],'My learning dashboard shortcuts');
+assert.ok(links(home).includes('/curriculum/#my-learning'),'Homepage dashboard entry');
+assert.equal(tags(home,'div').filter(t=>hasClass(t,'ghc-bookmarks')).length,0,'No bookmark panel or storage controls on homepage');
+const bookmarkSource=readFileSync('src/components/FoundationBookmarks.astro','utf8');
+assert.ok(!/<iframe\b|<form\b|\b(?:fetch|sendBeacon|XMLHttpRequest|dataLayer|gtag|fbq|innerHTML)\b/.test(bookmarkSource),'Bookmarks are local only and use safe DOM rendering');
+assert.ok(!bookmarkSource.includes(learningStorageKey)&&!bookmarkSource.includes(resourceReviewKey),'Preserve prior storage records');
+assert.ok(bookmarkSource.includes('data-pagefind-ignore'),'Avoid duplicate indexed resource labels');
+console.log('P4.3 bookmark state, exact resource inventory and dashboard navigation checks passed; browser interactions require separate verification.');

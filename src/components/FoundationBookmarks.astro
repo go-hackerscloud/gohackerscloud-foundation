@@ -1,0 +1,153 @@
+---
+const {modules}=Astro.props;
+---
+<div class="ghc-bookmarks" id="my-bookmarks" data-foundation-bookmarks data-pagefind-ignore>
+ <span class="ghc-bookmarks-kicker">MY LEARNING · OPTIONAL</span>
+ <h3>Bookmarks &amp; continue learning</h3>
+ <p>Choose a published resource to bookmark or set as your next lesson. Opening a resource does not automatically track your visits or mark it reviewed.</p>
+ <label for="ghc-bookmark-select">Choose a resource</label>
+ <select id="ghc-bookmark-select" data-bookmark-select disabled>
+  <option value="">Select a lesson or resource</option>
+  {modules.map(module=>(
+    <optgroup label={module.id+' · '+module.title}>
+      {module.lessons.map(lesson=><option value={lesson.id}>{lesson.data.title}</option>)}
+    </optgroup>
+  ))}
+ </select>
+ <div class="ghc-bookmarks-actions">
+  <button type="button" data-bookmark-toggle disabled>Add bookmark</button>
+  <button type="button" data-bookmark-next disabled>Set as next resource</button>
+ </div>
+ <div class="ghc-bookmarks-resume">
+  <strong>Continue learning</strong>
+  <p data-bookmark-next-title>No next resource selected.</p>
+  <a data-bookmark-resume hidden>Open selected resource →</a>
+  <button type="button" data-bookmark-unset disabled>Clear next resource</button>
+ </div>
+ <h4>My bookmarks (<span data-bookmark-count>0</span>)</h4>
+ <p data-bookmark-empty>No bookmarks yet.</p>
+ <ul data-bookmark-list></ul>
+ <label class="ghc-bookmarks-save"><input type="checkbox" data-bookmark-save disabled /> Save and restore my bookmarks and next resource in this browser</label>
+ <p>Saving is off by default. Enable it again after returning to restore saved choices. Any changes made before enabling saving are applied to the saved record. No account or server sync.</p>
+ <button type="button" data-bookmark-clear disabled>Clear bookmarks and next resource</button>
+ <p role="status" data-bookmark-status>Enable JavaScript to use these optional controls. All syllabus links remain available.</p>
+</div>
+<script>
+import {bookmarkStorageKey,normalizeBookmarks,editBookmark,selectNextResource,mergeBookmarkEdits} from '../data/foundation-bookmarks.mjs';
+for(const root of document.querySelectorAll('[data-foundation-bookmarks]')){
+ if(!(root instanceof HTMLElement)||root.dataset.bookmarksReady==='true')continue;
+ const select=root.querySelector('[data-bookmark-select]');
+ const toggle=root.querySelector('[data-bookmark-toggle]');
+ const setNext=root.querySelector('[data-bookmark-next]');
+ const unset=root.querySelector('[data-bookmark-unset]');
+ const resume=root.querySelector('[data-bookmark-resume]');
+ const nextTitle=root.querySelector('[data-bookmark-next-title]');
+ const list=root.querySelector('[data-bookmark-list]');
+ const empty=root.querySelector('[data-bookmark-empty]');
+ const count=root.querySelector('[data-bookmark-count]');
+ const save=root.querySelector('[data-bookmark-save]');
+ const clear=root.querySelector('[data-bookmark-clear]');
+ const status=root.querySelector('[data-bookmark-status]');
+ if(!(select instanceof HTMLSelectElement)||!(toggle instanceof HTMLButtonElement)||!(setNext instanceof HTMLButtonElement)||!(unset instanceof HTMLButtonElement)||!(resume instanceof HTMLAnchorElement)||!(save instanceof HTMLInputElement)||!(clear instanceof HTMLButtonElement)||!nextTitle||!list||!(empty instanceof HTMLElement)||!count||!status)continue;
+ const resources=new Map([...select.options].filter(option=>option.value).map(option=>[option.value,{title:option.textContent||option.value,href:'/'+option.value+'/'}]));
+ const validIds=new Set(resources.keys());
+ if(!validIds.size||validIds.size!==select.options.length-1)continue;
+ root.dataset.bookmarksReady='true';
+ let state=normalizeBookmarks(null,validIds);
+ let edits=new Map();
+ let nextEdit=undefined;
+ let saving=false;
+ const persist=()=>{
+  if(!saving)return;
+  try{window.localStorage.setItem(bookmarkStorageKey,JSON.stringify(state));edits.clear();nextEdit=undefined;}
+  catch{saving=false;save.checked=false;status.textContent='Saving failed. Current choices remain on this page; an older saved record may still exist.';}
+ };
+ const renderSelection=()=>{
+  const selected=validIds.has(select.value);
+  toggle.disabled=!selected;setNext.disabled=!selected;
+  toggle.textContent=state.bookmarks.includes(select.value)?'Remove bookmark':'Add bookmark';
+ };
+ const updateBookmark=(id,checked)=>{
+  if(!validIds.has(id))return;
+  edits.set(id,checked);
+  state=editBookmark(state,id,checked,validIds);
+  persist();render();
+ };
+ const render=()=>{
+  renderSelection();
+  const selected=resources.get(state.next);
+  nextTitle.textContent=selected?selected.title:'No next resource selected.';
+  resume.hidden=!selected;unset.disabled=!selected;
+  if(selected)resume.href=selected.href;else resume.removeAttribute('href');
+  count.textContent=String(state.bookmarks.length);
+  empty.hidden=state.bookmarks.length>0;
+  list.replaceChildren();
+  for(const id of state.bookmarks){
+   const resource=resources.get(id);
+   if(!resource)continue;
+   const row=document.createElement('li');
+   const link=document.createElement('a');
+   link.href=resource.href;link.textContent=resource.title;
+   const remove=document.createElement('button');
+   remove.type='button';remove.textContent='Remove';remove.setAttribute('aria-label','Remove bookmark: '+resource.title);
+   remove.addEventListener('click',()=>{updateBookmark(id,false);select.focus();});
+   row.append(link,remove);list.append(row);
+  }
+ };
+ select.disabled=false;save.disabled=false;clear.disabled=false;save.checked=false;
+ status.textContent='Browser saving is off. Choices remain on this page only.';
+ select.addEventListener('change',renderSelection);
+ toggle.addEventListener('click',()=>updateBookmark(select.value,!state.bookmarks.includes(select.value)));
+ setNext.addEventListener('click',()=>{
+  if(!validIds.has(select.value))return;
+  nextEdit=select.value;state=selectNextResource(state,nextEdit,validIds);persist();render();
+ });
+ unset.addEventListener('click',()=>{nextEdit=null;state=selectNextResource(state,null,validIds);persist();render();});
+ save.addEventListener('change',()=>{
+  if(save.checked){
+   try{
+    const raw=window.localStorage.getItem(bookmarkStorageKey);
+    let saved=null;
+    try{saved=raw?JSON.parse(raw):null;}catch{}
+    state=mergeBookmarkEdits(saved,edits,nextEdit,validIds);
+    saving=true;
+    status.textContent='Browser saving is on. Valid saved choices and your current changes are combined.';
+    persist();render();
+   }catch{saving=false;save.checked=false;status.textContent='Browser saving is unavailable. Choices remain on this page only.';}
+  }else{
+   saving=false;
+   edits=new Map([...validIds].map(id=>[id,state.bookmarks.includes(id)]));nextEdit=state.next;
+   try{window.localStorage.removeItem(bookmarkStorageKey);status.textContent='Saving is off and the saved bookmark record was removed.';}
+   catch{status.textContent='Saving is off, but the saved record could not be removed. Clear this site’s browser storage if needed.';}
+  }
+ });
+ clear.addEventListener('click',()=>{
+  if(!window.confirm('Clear all bookmarks and the next resource? Your review and challenge records will not be changed.'))return;
+  state=normalizeBookmarks(null,validIds);saving=false;save.checked=false;select.value='';
+  edits=new Map([...validIds].map(id=>[id,false]));nextEdit=null;
+  try{window.localStorage.removeItem(bookmarkStorageKey);status.textContent='Bookmarks and next resource cleared. Browser saving is off.';}
+  catch{status.textContent='Current choices cleared, but the saved record could not be removed. Clear this site’s browser storage if needed.';}
+  render();
+ });
+ render();
+}
+</script>
+<style>
+.ghc-bookmarks{margin:1rem 0 1.5rem;padding:1rem;border:1px solid var(--sl-color-gray-5);border-radius:12px;background:var(--sl-color-bg-nav);scroll-margin-top:calc(var(--sl-nav-height,4rem) + 1rem)}
+.ghc-bookmarks-kicker{font-size:.68rem;font-weight:800;letter-spacing:.06em;color:var(--sl-color-accent-high)}
+.ghc-bookmarks h3{font-size:1.18rem;margin:.4rem 0!important}
+.ghc-bookmarks h4{font-size:1rem;margin:1rem 0 .5rem!important}
+.ghc-bookmarks p,.ghc-bookmarks label{font-size:.82rem;line-height:1.6}
+.ghc-bookmarks select{display:block;width:100%;min-width:0;min-height:44px;margin:.4rem 0;padding:.55rem;font:inherit;font-size:.82rem;border:1px solid var(--sl-color-gray-4);border-radius:8px;background:var(--sl-color-bg);color:var(--sl-color-text)}
+.ghc-bookmarks-actions{display:flex;flex-wrap:wrap;gap:.5rem}
+.ghc-bookmarks button,.ghc-bookmarks-resume a{min-height:44px;padding:.5rem .7rem;font:inherit;font-size:.8rem;border:1px solid var(--sl-color-gray-4);border-radius:8px;background:var(--sl-color-bg);color:var(--sl-color-text);cursor:pointer}
+.ghc-bookmarks button:disabled{cursor:default;opacity:.65}
+.ghc-bookmarks-resume{margin:1rem 0;padding:.8rem;border-radius:9px;background:var(--sl-color-bg);border:1px solid var(--sl-color-gray-5)}
+.ghc-bookmarks-resume a:not([hidden]){display:inline-flex;align-items:center;background:var(--sl-color-accent-low);color:var(--sl-color-accent-high);margin-right:.5rem}
+.ghc-bookmarks [hidden]{display:none!important}
+.ghc-bookmarks ul{padding:0;list-style:none}
+.ghc-bookmarks li{display:flex;align-items:center;justify-content:space-between;gap:.6rem;margin:.35rem 0;flex-wrap:wrap;overflow-wrap:anywhere}
+.ghc-bookmarks-save{display:flex;align-items:center;gap:.65rem;min-height:44px}
+.ghc-bookmarks-save input{width:18px;height:18px;flex:none;accent-color:var(--sl-color-accent)}
+.ghc-bookmarks :is(a,button,input,select):focus-visible{outline:3px solid var(--sl-color-accent);outline-offset:3px}
+</style>

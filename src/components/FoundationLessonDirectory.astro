@@ -1,4 +1,5 @@
 ---
+import FoundationBookmarks from './FoundationBookmarks.astro';
 import {getCollection} from 'astro:content';
 import {foundationModules, foundationGroups} from '../data/foundation-modules.mjs';
 
@@ -18,7 +19,7 @@ const totalResources=modules.reduce((sum,module)=>sum+module.lessons.length,0);
     <h2 id="foundation-directory-heading">Browse the full Foundation syllabus</h2>
     <p>Open any module to see its published lessons, assessments and practical materials. These links are built from the actual content collection, so new lessons added through Obsidian appear here after the next successful publish.</p>
   </div>
-  <div class="foundation-resource-review">
+  <div class="foundation-resource-review" id="resource-review">
     <h3>My resource review progress</h3>
     <p>Mark individual lessons, assessments or study materials you have reviewed. This is self-reported study progress, not an assessed result. It does not change your module self-review or challenge record.</p>
     <label for="foundation-resource-progress">Resources reviewed: <strong data-resource-count>0 / {totalResources}</strong></label>
@@ -28,6 +29,7 @@ const totalResources=modules.reduce((sum,module)=>sum+module.lessons.length,0);
     <button type="button" data-resource-clear disabled>Clear resource reviews</button>
     <p data-resource-status role="status">Enable JavaScript to use the optional review controls. All resource links work without saving.</p>
   </div>
+  <FoundationBookmarks modules={modules} />
   {foundationGroups.map(group => (
     <div class="foundation-directory-stage">
       <h3>{group.title}</h3>
@@ -163,7 +165,7 @@ for(const root of document.querySelectorAll('[data-foundation-lesson-directory]'
 @media(max-width:650px){.foundation-directory-module summary{grid-template-columns:1fr 19px;gap:.32rem .5rem;padding:.9rem}.foundation-directory-id{grid-column:1}.foundation-directory-name{grid-column:1}.foundation-directory-total{grid-column:1}.foundation-directory-arrow{grid-column:2;grid-row:1 / 4}.foundation-directory-body ol{columns:1}}
 @media(prefers-reduced-motion:reduce){.foundation-directory-arrow{transition:none}}
 /* Optional resource controls remain separate from the lesson links. */
-.foundation-resource-review{margin:1rem 0 1.5rem;padding:1rem;border:1px solid var(--sl-color-gray-5);border-radius:12px;background:var(--sl-color-bg-nav)}
+.foundation-resource-review{scroll-margin-top:calc(var(--sl-nav-height,4rem) + 1rem);margin:1rem 0 1.5rem;padding:1rem;border:1px solid var(--sl-color-gray-5);border-radius:12px;background:var(--sl-color-bg-nav)}
 .foundation-resource-review h3{font-size:1.1rem;margin:0 0 .6rem!important}
 .foundation-resource-review p{font-size:.8rem;line-height:1.6;color:var(--sl-color-gray-2)}
 .foundation-resource-review progress{display:block;width:100%;height:12px;margin:.5rem 0;accent-color:var(--sl-color-accent)}
