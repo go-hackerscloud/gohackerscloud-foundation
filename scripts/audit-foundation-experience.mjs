@@ -1,11 +1,11 @@
-import {foundationSidebar,sidebarLinks} from '../src/data/foundation-sidebar.mjs';
+import {ghcExploreRoutes} from '../src/data/ghc-explore-navigation.mjs';
 import {existsSync,readFileSync,writeFileSync} from 'node:fs';
 import {join} from 'node:path';
 
 // Non-blocking audit-only report. Built HTML is the source; manual
 // browser checks are separate. No pages, CSS or routes are modified.
 const base='https://foundation.gohackerscloud.com';
-const routes=[...new Set(sidebarLinks().map(href=>href.split('#')[0]))];
+const routes=[...new Set(ghcExploreRoutes)];
 const issues=[];
 const counts={routes:routes.length,internalLinks:0,externalLinks:0,images:0};
 const reportIssue=(severity,route,rule,detail)=>issues.push({severity,route,rule,detail});
