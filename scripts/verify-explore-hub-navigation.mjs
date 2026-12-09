@@ -1,3 +1,7 @@
+import {foundationSidebar,sidebarLinks} from '../src/data/foundation-sidebar.mjs';
+import {foundationModules} from '../src/data/foundation-modules.mjs';
+import {foundationPortfolioProjects,foundationPortfolioURL} from '../src/data/foundation-portfolio-projects.mjs';
+import {ghcCareerPathways,ghcCareerURL,ghcCertURL,ghcInterviewURL} from '../src/data/ghc-career-pathways.mjs';
 import assert from 'node:assert/strict';
 import {existsSync,readFileSync} from 'node:fs';
 import {join} from 'node:path';
@@ -27,15 +31,23 @@ assert.equal(new Set(ghcExploreRoutes).size,16,'No duplicated Explore destinatio
 assert.deepEqual(new Set(ghcExploreRoutes),original,
  'No original Explore page may be removed, renamed or silently relocated');
 const config=read('astro.config.mjs');
-const sidebar=config.split("label: 'Explore GoHackersCloud'")[1]
-  ?.split("label: 'Foundation Learning Stages'")[0]||'';
-assert.ok(sidebar.includes("link: '/explore/'")&&
- sidebar.includes("link: '/'")&&
- sidebar.includes("ghcExploreGroups.map(group=>")&&
- sidebar.includes("group.links.map(link=>"),
- 'Explore sidebar must use the four shared route groups and overview');
-assert.ok(!sidebar.includes('autogenerate'),
- 'Explore sidebar must not expose another huge lesson tree');
+assert.ok(config.includes('sidebar: foundationSidebar'),'Starlight must use the canonical sidebar');
+assert.deepEqual(foundationSidebar.map(group=>group.label),['Foundation','Learning Tracks','Career Development','Practical Learning','About GoHackersCloud']);
+assert.equal(foundationSidebar[0].collapsed,false,'Free learning entry starts expanded');
+assert.ok(foundationSidebar.slice(1).every(group=>group.collapsed===true),'Other groups start compact');
+const allSidebarLinks=sidebarLinks();
+const baseline=[...new Set(['/explore/',...original,'/learning-stages/','/learning-stages/core/','/learning-stages/security/','/learning-stages/professional/','/curriculum/#lesson-directory',...foundationModules.map(item=>item.link),...foundationPortfolioProjects.map(item=>foundationPortfolioURL(item.id)),'/learning-hub/career-paths/','/learning-hub/certification-paths/','/learning-hub/interview-paths/','/learning-hub/it-interview/',...ghcCareerPathways.flatMap(role=>[ghcCareerURL(role.id),ghcCertURL(role.id),ghcInterviewURL(role.id)]),'/ghc-labs/how-it-works/','/ghc-labs/track-selection/','/ghc-labs/instructor-demo/','/ghc-labs/faq/'])];
+assert.equal(new Set(allSidebarLinks).size,allSidebarLinks.length,'No repeated sidebar destinations');
+assert.deepEqual(new Set(allSidebarLinks),new Set(baseline),'Retain every pre-P2.2 unique sidebar destination');
+const curriculumHtml=html('/curriculum/');
+for(const href of allSidebarLinks){
+ assert.ok(curriculumHtml.includes('href="'+href+'"'),'Built curriculum missing navigation destination: '+href);
+ const [route,anchor]=href.split('#');
+ const built=html(route);
+ if(anchor)assert.ok(built.includes('id="'+anchor+'"'),'Missing sidebar anchor: '+href);
+}
+const noAutogenerate=items=>items.every(item=>!('autogenerate' in item)&&(!item.items||noAutogenerate(item.items)));
+assert.ok(noAutogenerate(foundationSidebar),'Do not expose the full nested lesson tree');
 const hub=html('/explore/');
 assert.equal((hub.match(/<h1(?:\s|>)/g)||[]).length,1);
 assert.equal(countClass(hub,'ghc-explore-hub-card'),4,
@@ -150,4 +162,4 @@ assert.ok(!/\b(?:fetch|sendBeacon|XMLHttpRequest)\s*\(/.test(hubSource),
 assert.ok(html('/curriculum/').includes('id="lesson-directory"')&&
  html('/portfolio/').includes('ghc-portfolio-hub-marker'),
  'Foundation lessons and portfolio hubs must stay intact');
-console.log('Explore navigation QA passed: four grouped categories, all 16 original routes, two synchronized entry pages, ten section-synchronized product/company/career pages and five unified study pages.');
+console.log('Explore navigation QA passed: five sidebar groups, four Explore overview categories, all 16 original routes, two synchronized entry pages, ten section-synchronized product/company/career pages and five unified study pages.');
