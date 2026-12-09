@@ -1,7 +1,7 @@
 ---
 const routes=[
- {label:'LEARN · COURSES',title:'Choose structured learning',description:'Compare course formats, certification study and current listing details before enrolling.',href:'/about-gohackerscloud/courses/',action:'Explore courses and bundles'},
- {label:'PREPARE · TESTS',title:'Check your understanding',description:'Explore exam-preparation guidance, original sample questions and optional practice-test listings.',href:'/about-gohackerscloud/test-engine/',action:'Explore test preparation'},
+ {label:'LEARN · COURSES',title:'Choose structured learning',description:'Compare course formats, certification study and current listing details before enrolling.',href:'/about-gohackerscloud/courses/',conversion:'course_discovery_click',action:'Explore courses and bundles'},
+ {label:'PREPARE · TESTS',title:'Check your understanding',description:'Explore exam-preparation guidance, original sample questions and optional practice-test listings.',href:'/about-gohackerscloud/test-engine/',conversion:'test_discovery_click',action:'Explore test preparation'},
  {label:'FREE · FOUNDATION',title:'Try a knowledge check',description:'Seven guided exercises and 21 original questions. No paid subscription required.',href:'/7-day-challenge/',action:'Start the free challenge'},
 ];
 ---
@@ -11,7 +11,7 @@ const routes=[
  <p>Continue with free Foundation resources, or compare separate courses and exam-preparation products. Access, prices and availability depend on the current product listing.</p>
  <div class="ghc-preparation-grid">
  {routes.map(item=>(
-  <a class="ghc-preparation-card" href={item.href}>
+  <a class="ghc-preparation-card" data-ghc-conversion={item.conversion} href={item.href}>
    <span class="ghc-preparation-kicker">{item.label}</span>
    <strong>{item.title}</strong>
    <span class="ghc-preparation-description">{item.description}</span>
