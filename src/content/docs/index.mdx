@@ -1,9 +1,11 @@
 ---
 title: GoHackersCloud Foundation
 description: Learn IT, networking, Linux, cloud, cybersecurity, DevOps and AI fundamentals for free. Choose a student or professional learning path, practise safely and build your skills.
+template: splash
 ---
 
 import FoundationJourneyNavigation from '../../components/FoundationJourneyNavigation.astro';
+import FoundationHomeDiscovery from '../../components/FoundationHomeDiscovery.astro';
 import FoundationHero from '../../components/FoundationHero.astro';
 import FoundationAudiencePaths from '../../components/FoundationAudiencePaths.astro';
 import FoundationChallengePromo from '../../components/FoundationChallengePromo.astro';
@@ -15,13 +17,17 @@ import FoundationSectionIntro from '../../components/FoundationSectionIntro.astr
 
 <div class="ghc-explore-width-marker ghc-foundation-home-marker" aria-hidden="true"></div>
 
-<FoundationJourneyNavigation section="entry" current="/" />
-
 <FoundationHero />
+
+<FoundationHomeDiscovery section="metrics" />
+
+<FoundationJourneyNavigation section="entry" current="/" />
 
 <FoundationAudiencePaths />
 
 <FoundationChallengePromo />
+
+<FoundationHomeDiscovery section="subjects" />
 
 ## Explore free Foundation modules
 
