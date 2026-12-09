@@ -13,7 +13,7 @@ const data = {
     note: 'Exact bundles, pricing and access are determined by current product listings.',
     cards: [
       {eyebrow:'START WITH THE BASICS',title:'Free Foundation modules',description:'Build confidence across cloud, networking, Linux and security before choosing a course.',url:'/curriculum/',action:'Explore free modules'},
-      {eyebrow:'CERTIFICATION STUDY',title:'Courses & learning bundles',description:'Review the official offers catalog for current course listings and terms.',url:'https://gohackerscloud.com/ghc-offers',action:'View current offers'},
+      {eyebrow:'CERTIFICATION STUDY',title:'Courses & learning bundles',description:'Review the official offers catalog for current course listings and terms.',url:'https://gohackerscloud.com/ghc-offers',conversion:'course_offers_click',action:'View current offers'},
       {eyebrow:'GO DEEPER',title:'AWS certification study guide',description:'Explore a structured, free AWS Cloud Practitioner study resource.',url:'/learning-hub/aws-clf-c02/',action:'Read the study guide'},
     ],
   },
@@ -44,13 +44,13 @@ const data = {
       <span class="ghc-discovery-aside-kicker">{data.eyebrow}</span>
       <h3>{data.title}</h3>
       <p>{data.summary}</p>
-      <a class="ghc-discovery-primary" href={data.url}>{data.action} <span aria-hidden="true">↗</span></a>
+      <a class="ghc-discovery-primary" data-ghc-conversion={variant==='courses'?'course_catalog_click':'free_test_listing_click'} href={data.url}>{data.action} <span aria-hidden="true">↗</span></a>
       <small>{data.note}</small>
     </aside>
   </div>
   <div class="ghc-discovery-cards" aria-label="Recommended learning resources">
     {data.cards.map(card => (
-      <a class="ghc-discovery-card" href={card.url} aria-label={card.action}>
+      <a class="ghc-discovery-card" data-ghc-conversion={card.conversion} href={card.url} aria-label={card.action}>
         <span class="ghc-discovery-card-kicker">{card.eyebrow}</span>
         <strong>{card.title}</strong>
         <span class="ghc-discovery-card-desc">{card.description}</span>

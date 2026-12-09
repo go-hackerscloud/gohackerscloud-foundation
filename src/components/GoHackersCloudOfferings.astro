@@ -13,6 +13,7 @@ const offerings = [
     title: 'Structured learning',
     description: 'Explore course families, certification-oriented preparation, study resources and links to the current offers catalog.',
     href: '/about-gohackerscloud/courses/',
+    conversion: 'course_discovery_click',
     action: 'Explore courses',
   },
   {
@@ -20,6 +21,7 @@ const offerings = [
     title: 'Practice and review',
     description: 'Understand free tests, exam-style practice, mock assessments and how to learn from answer explanations.',
     href: '/about-gohackerscloud/test-engine/',
+    conversion: 'test_discovery_click',
     action: 'Explore exam practice',
   },
   {
@@ -27,6 +29,7 @@ const offerings = [
     title: 'Learn by doing',
     description: 'Explore 13 Academy tracks, five planned video guides, permitted hands-on practice and separate membership terms.',
     href: '/ghc-labs/',
+    conversion: 'academy_discovery_click',
     action: 'Explore GHC Labs',
   },
   {
@@ -55,6 +58,7 @@ const offerings = [
     {offerings.map(offer => (
       <a href={offer.href}
         class:list={['ghc-ecosystem-card', {'ghc-ecosystem-featured': offer.featured}]}
+        data-ghc-conversion={offer.conversion}
         aria-label={offer.action}>
         <span class="ghc-ecosystem-type">{offer.eyebrow}</span>
         <strong>{offer.title}</strong>
