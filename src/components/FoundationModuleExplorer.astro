@@ -37,7 +37,7 @@ const groups = foundationGroups.map(group=>({
         <button type="button" data-module-filter="security" aria-pressed="false">Cloud & security</button>
         <button type="button" data-module-filter="professional" aria-pressed="false">Professional</button>
       </div>
-      <p class="foundation-module-count" data-module-count role="status">Showing all {foundationModules.length} modules</p>
+      <p class="foundation-module-count" data-module-count role="status" aria-atomic="true">Showing all {foundationModules.length} modules</p>
     </div>
   )}
   {groups.map(group=>(
@@ -48,7 +48,7 @@ const groups = foundationGroups.map(group=>({
       </header>
       <div class="foundation-module-grid" data-module-count={group.modules.length}>
         {group.modules.map(module=>(
-          <a class="foundation-module-card" data-module-card data-module-category={module.category} data-module-query={`${module.id} ${module.title} ${module.description}`.toLowerCase()} href={module.link} aria-label={`Start module ${module.id}: ${module.title}`}>
+          <a class="foundation-module-card" data-module-card data-module-category={module.category} data-module-query={`${module.id} ${module.title} ${module.description}`.toLowerCase()} href={module.link} aria-label={`${featured ? "Start this module" : "Start learning"}: Module ${module.id} · ${module.title}`}>
             {!featured && <span class="foundation-module-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d={moduleIcons[module.id]} /></svg></span>}
             <span class="foundation-module-tag"><span>MODULE {module.id}</span><span>FREE</span></span>
             <strong>{module.title}</strong>
@@ -71,8 +71,9 @@ for (const root of document.querySelectorAll('[data-foundation-explorer]')) {
   const cards = [...root.querySelectorAll('[data-module-card]')];
   const sections = [...root.querySelectorAll('[data-module-group]')];
   const filters = [...root.querySelectorAll('[data-module-filter]')];
-  const count = root.querySelector('[data-module-count]');
+  const count = root.querySelector('.foundation-module-count');
   const empty = root.querySelector('[data-module-empty]');
+  if(!count||!empty)continue;
   let selected = 'all';
   const update = () => {
     let visible = 0;
