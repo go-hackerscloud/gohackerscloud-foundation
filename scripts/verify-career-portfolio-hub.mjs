@@ -1,3 +1,4 @@
+import {foundationSidebar,sidebarLinks} from '../src/data/foundation-sidebar.mjs';
 import assert from 'node:assert/strict';
 import {existsSync,readFileSync} from 'node:fs';
 import {join} from 'node:path';
@@ -142,15 +143,10 @@ assert.ok(projectNavSource.includes('grid-template-columns:repeat(3,minmax(0,1fr
   projectNavSource.includes('foundationPortfolioProjects.map(project=>'),
   'Portfolio tabs must be data-driven and responsive at narrow reading widths');
 const nav=source('astro.config.mjs');
-const first=nav.slice(nav.indexOf("label: 'Explore GoHackersCloud'"),
-  nav.indexOf("label: 'Foundation Learning Stages'"));
-assert.ok(first.includes("ghcExploreGroups.map(group=>") &&
-  ghcExploreRoutes.includes('/portfolio/'),
-  'Portfolio Hub must remain reachable within the grouped Explore sidebar');
-assert.ok(nav.includes("label: 'Portfolio Projects'"),'Collapsible project sidebar is missing');
-assert.ok(nav.includes("foundationPortfolioGroups.map(group=>") &&
-  nav.includes("foundationPortfolioURL(project.id)"),
-  'Portfolio sidebar must derive its grouped project links from shared metadata');
+assert.ok(nav.includes('sidebar: foundationSidebar')&&ghcExploreRoutes.includes('/portfolio/'),'Keep Portfolio Hub discoverable');
+const portfolioGroup=foundationSidebar[2].items.find(group=>group.label==='Portfolio Projects');
+assert.ok(portfolioGroup?.items,'Collapsible portfolio navigation is required');
+assert.deepEqual(new Set(sidebarLinks(portfolioGroup.items)),new Set(['/portfolio/',...foundationPortfolioProjects.map(project=>foundationPortfolioURL(project.id))]),'Portfolio sidebar must match shared metadata');
 assert.equal(foundationPortfolioProjects.length,projectPages.length,
   'The shared portfolio navigation and actual guided project inventory must match');
 for(const {slug} of projectPages){
