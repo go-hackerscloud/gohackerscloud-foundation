@@ -128,3 +128,11 @@ body:has(.ghc-curriculum-hub-marker){
 body:has(.ghc-curriculum-hub-marker) #lesson-directory{
   scroll-margin-top:calc(var(--sl-nav-height,4rem) + 1rem);
 }
+
+/* P2.3 only: align guide and directory components with the curriculum palette. */
+body:has(.ghc-stage-hub),body:has(.ghc-guided-next),body:has(.ghc-study-card-directory),body:has(.ghc-route-directory),body:has(.ghc-challenge){
+  --sl-color-accent-low:#e4f6fb;--sl-color-accent:#1381a8;--sl-color-accent-high:#086386;
+}
+:root[data-theme="dark"] body:has(.ghc-stage-hub),:root[data-theme="dark"] body:has(.ghc-guided-next),:root[data-theme="dark"] body:has(.ghc-study-card-directory),:root[data-theme="dark"] body:has(.ghc-route-directory),:root[data-theme="dark"] body:has(.ghc-challenge){
+  --sl-color-accent-low:#12374b;--sl-color-accent:#66dbf2;--sl-color-accent-high:#a3e9f5;
+}
