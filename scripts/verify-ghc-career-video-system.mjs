@@ -1,3 +1,4 @@
+import {foundationSidebar,sidebarLinks} from '../src/data/foundation-sidebar.mjs';
 import assert from 'node:assert/strict';
 import {existsSync,readFileSync} from 'node:fs';
 import {join} from 'node:path';
@@ -73,10 +74,12 @@ for(const [i,v] of demoVideos.entries()){
  if(valid)assert.ok(demo.includes('https://www.youtube-nocookie.com/embed/'+v.videoId),
   'Published video should use privacy-enhanced YouTube embedding: '+v.id);
 }
-assert.ok(config.includes('ghcCareerPathways.map(role=>')&&
- config.includes("ghcCareerURL(role.id)")&&config.includes("ghcCertURL(role.id)")&&
- config.includes("ghcInterviewURL(role.id)"),
- 'Career, certifications and interview sidebar must share the same role mapping');
+assert.ok(config.includes('sidebar: foundationSidebar'));
+for(const [label,url] of [['Career Roadmaps',ghcCareerURL],['Certification Guides',ghcCertURL],['Interview Preparation',ghcInterviewURL]]){
+ const group=foundationSidebar[2].items.find(item=>item.label===label);
+ assert.ok(group?.items,'Missing career sidebar group: '+label);
+ for(const role of ghcCareerPathways)assert.ok(sidebarLinks(group.items).includes(url(role.id)),'Missing role in '+label+': '+role.id);
+}
 for(const route of ['/learning-hub/cloud-security-roadmap/','/learning-hub/aws-clf-c02/','/learning-hub/it-interview/']){
  assert.ok(built(route).includes('14 chapters')||built(route).includes('Chapter 14')||built(route).includes('Fourteen'),
   'The original detailed guide must remain available: '+route);
