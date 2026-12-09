@@ -103,8 +103,8 @@ assert.ok(journeyComponent.includes("label:'Explore Overview'") &&
   'Homepage/Overview navigation must support active state and stack on phones');
 for(const route of ['/','/explore/']){
  const document=html(route);
- assert.ok(document.includes('data-has-sidebar'),
-   'Both entry pages must preserve the visible Explore navigation sidebar: '+route);
+ assert.equal(/<html\b[^>]*\bdata-has-sidebar\b/.test(document),route!=='/',
+   'Only the approved homepage splash omits the sidebar; Explore retains it: '+route);
  assert.equal(countClass(document,'ghc-journey-navigation'),1,
    'Both entry pages must have exactly one matching overview/home navigation: '+route);
  for(const sibling of ['/','/explore/'])
