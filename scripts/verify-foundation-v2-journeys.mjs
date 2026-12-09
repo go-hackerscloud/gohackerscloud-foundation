@@ -159,3 +159,32 @@ for(const name of ['FoundationAcademyDiscovery','FoundationLabDemo','FoundationP
  assert.ok(!/<script\b|<iframe\b|<form\b|\b(?:fetch|sendBeacon|localStorage|XMLHttpRequest|dataLayer|gtag|fbq)\b/.test(source),'Measurement metadata must not activate collection '+name);
 }
 console.log('P3.5 passive conversion metadata checks passed; no analytics delivery or transaction verification is implied.');
+
+
+// P4.1: validate the optional module-level learning state and generated controls.
+const {emptyLearning,normalizeLearning,reviewModule,chooseModule,learningSummary,learningStorageKey}=await import('../src/data/foundation-local-learning.mjs');
+assert.equal(learningStorageKey,'ghc-foundation-module-learning-v1','Separate from challenge storage');
+assert.deepEqual(normalizeLearning(null),emptyLearning());
+assert.deepEqual(normalizeLearning({version:2,reviewed:['01'],next:'03'}),emptyLearning());
+assert.deepEqual(normalizeLearning({version:1,reviewed:['01','01','99',null],next:'https://other.example/'}),{version:1,reviewed:['01'],next:'00'});
+let learning=reviewModule(emptyLearning(),'01',true);
+learning=reviewModule(learning,'01',true);
+assert.equal(learningSummary(learning).reviewed,1);
+assert.equal(learningSummary(learning).percent,6);
+assert.equal(learningSummary(chooseModule(learning,'03')).next.link,foundationModules.find(m=>m.id==='03').link);
+assert.deepEqual(reviewModule(learning,'01',false),emptyLearning());
+assert.deepEqual(chooseModule(emptyLearning(),'99'),emptyLearning());
+assert.equal(learningSummary({version:1,reviewed:foundationModules.map(m=>m.id),next:'15'}).percent,100);
+const localMarkup=html('/curriculum/');
+const reviewInputs=tags(localMarkup,'input').filter(t=>attr(t,'data-review-module')!==undefined);
+same(reviewInputs.map(t=>attr(t,'data-review-module')),foundationModules.map(m=>m.id),'Every module has one optional self-review control');
+assert.ok(reviewInputs.every(t=>/\sdisabled(?:\s|=|>)/.test(t)),'Review controls remain disabled without JavaScript');
+assert.equal(tags(localMarkup,'section').filter(t=>hasClass(t,'ghc-local-learning')).length,1);
+assert.ok(localMarkup.includes('id="my-learning"'));
+assert.ok(localMarkup.includes('data-learning-save')&&localMarkup.includes('data-learning-reset'));
+assert.ok(localMarkup.includes('No account, automatic visit history, assessment results or server sync.'));
+assert.equal(tags(html('/'),'section').filter(t=>hasClass(t,'ghc-local-learning')).length,0,'Module panel is curriculum only');
+const localSource=readFileSync('src/components/FoundationLocalLearning.astro','utf8');
+assert.ok(!/<iframe\b|<form\b|\b(?:fetch|sendBeacon|XMLHttpRequest|dataLayer|gtag|fbq)\b/.test(localSource),'No network collection or analytics from optional learning panel');
+assert.ok(!localSource.includes('innerHTML'),'Stored values must not become HTML');
+console.log('P4.1 module state and static control checks passed. Browser storage/interaction tests remain manual.');
