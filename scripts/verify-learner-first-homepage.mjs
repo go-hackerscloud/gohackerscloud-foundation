@@ -31,6 +31,19 @@ assert.ok(component.includes('01-it-fundamentals/01-computer-hardware/'),
   'Hero must offer a real first-lesson preview');
 
 const homeSource=source('src/content/docs/index.mdx');
+const discovery=source('src/components/FoundationHomeDiscovery.astro');
+assert.ok(/^template:\s*splash\s*$/m.test(homeSource),'Homepage uses approved splash template');
+assert.ok(homeSource.indexOf('<FoundationHero />')<homeSource.indexOf('<FoundationHomeDiscovery section="metrics" />') && homeSource.indexOf('<FoundationHomeDiscovery section="metrics" />')<homeSource.indexOf('<FoundationJourneyNavigation'), 'Hero and resource metrics must precede entry navigation');
+assert.ok(homeSource.includes('<FoundationHomeDiscovery section="subjects" />'),'Subject discovery is required');
+const countClass=(name)=>[...homepage.matchAll(/class="([^"]*)"/g)].filter(([,classes])=>classes.split(/\s+/).includes(name)).length;
+assert.equal(countClass('ghc-v2-metric'),4,'Four source-backed resource metrics');
+assert.equal(countClass('ghc-v2-subject'),6,'Six subject categories');
+for(const item of foundationModules.filter(module=>module.id!=='00')){
+ assert.ok(homepage.includes('href="'+item.link+'"'),'Missing subject module: '+item.id);
+ html(item.link);
+}
+for(const key of ['foundationModules.length','foundationGroups.length','ghcCareerPathways.length','foundationPortfolioProjects.length'])assert.ok(discovery.includes(key),'Metric must derive from source inventory: '+key);
+assert.ok(!/\b(?:fetch|sendBeacon|XMLHttpRequest)\s*\(/.test(discovery),'Homepage discovery must not collect learner data');
 const sections=[
   '<FoundationHero />',
   '<FoundationAudiencePaths />',
