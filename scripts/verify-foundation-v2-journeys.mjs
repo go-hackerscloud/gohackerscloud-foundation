@@ -278,3 +278,13 @@ const accessibilityStyles=readFileSync('src/styles/landing-layout.css','utf8');
 assert.ok(accessibilityStyles.includes('@media (forced-colors: active)')&&accessibilityStyles.includes('outline:3px solid Highlight'),'Forced-colors focus treatment');
 assert.ok(accessibilityStyles.includes('@media (prefers-reduced-motion: reduce)'),'Motion preference treatment');
 console.log('P5.1 targeted accessibility regression checks passed; actual assistive technology and visual tests remain manual.');
+
+
+// P5.3: hidden resume link has a safe static destination even before selection.
+const resumeAnchor=tags(localMarkup,'a').find(t=>/\sdata-bookmark-resume(?:\s|=|>)/.test(t));
+assert.ok(resumeAnchor,'Resume anchor exists');
+assert.equal(attr(resumeAnchor,'href'),'#lesson-directory');
+assert.ok(/\shidden(?:\s|=|>)/.test(resumeAnchor),'Resume link remains hidden until explicitly selected');
+assert.ok(localMarkup.includes('id="lesson-directory"'));
+assert.ok(bookmarkSource.includes("resume.href=selected?selected.href:'#lesson-directory';"),'Restore safe fallback when clearing the selection');
+console.log('P5.3 resume fallback and previous learner regressions passed.');
