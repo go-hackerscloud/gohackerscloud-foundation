@@ -95,3 +95,19 @@ assert.ok(demoSource.includes('separate from the free Foundation curriculum and 
 assert.ok(!/<script\b|<iframe\b|<form\b|\b(?:fetch|sendBeacon|localStorage|XMLHttpRequest)\b/.test(demoSource),'Demo card must remain a link, not an embedded runtime or tracking mechanism');
 const discoverySource=readFileSync('src/components/FoundationAcademyDiscovery.astro','utf8');
 assert.ok(discoverySource.indexOf('<FoundationLabDemo />')>discoverySource.indexOf('</section>'),'Existing Academy discovery panel remains intact');
+
+
+// P3.3: distinguish confirmed free Foundation checks from external listings.
+const courses=html('/about-gohackerscloud/courses/');
+const tests=html('/about-gohackerscloud/test-engine/');
+same(links(courses,'ghc-discovery-primary'),['https://www.gohackerscloud.org/courses'],'Official course listing');
+same(links(courses,'ghc-discovery-card'),['/curriculum/','https://gohackerscloud.com/ghc-offers','/learning-hub/aws-clf-c02/'],'Course discovery resources');
+same(links(tests,'ghc-discovery-primary'),['https://www.gohackerscloud.org/freetest'],'Official external test listing');
+same(links(tests,'ghc-discovery-card'),['/curriculum/','/7-day-challenge/','/about-gohackerscloud/courses/'],'Test discovery must include confirmed free challenge');
+const preparationRoutes=['/about-gohackerscloud/courses/','/about-gohackerscloud/test-engine/','/7-day-challenge/'];
+same(links(html('/study-plan/'),'ghc-preparation-card'),preparationRoutes,'Study plan optional next steps');
+for(const route of preparationRoutes)html(route);
+const preparationSource=readFileSync('src/components/FoundationPreparationDiscovery.astro','utf8');
+assert.ok(!/<script\b|<form\b|<iframe\b|\b(?:fetch|sendBeacon|localStorage|XMLHttpRequest)\b/.test(preparationSource),'Preparation discovery must remain navigation only');
+const studyPlanSource=readFileSync('src/content/docs/study-plan/index.mdx','utf8');
+assert.ok(studyPlanSource.indexOf('<FoundationStudyCards variant="plan" />')>=0&&studyPlanSource.indexOf('<FoundationPreparationDiscovery />')>studyPlanSource.indexOf('<FoundationStudyCards variant="plan" />'),'Free weekly resources precede optional product discovery');
