@@ -81,3 +81,17 @@ for(const [path,preceding] of [['src/content/docs/index.mdx','<FoundationResourc
  const source=readFileSync(path,'utf8');
  assert.ok(source.indexOf(preceding)>=0&&source.indexOf('<FoundationAcademyDiscovery />')>source.indexOf(preceding),'Free learning comes before optional Academy discovery');
 }
+
+
+// P3.2: one explicit demonstration destination on each approved public page.
+for(const route of ['/','/curriculum/','/ghc-labs/']){
+ const markup=html(route);
+ same(links(markup,'ghc-lab-demo-link'),['https://gohackerscloud.com/lab-015'],'Exact demo destination '+route);
+ const cardCount=tags(markup,'div').filter(t=>hasClass(t,'ghc-lab-demo-card')).length;
+ assert.equal(cardCount,1,'One demonstration card '+route);
+}
+const demoSource=readFileSync('src/components/FoundationLabDemo.astro','utf8');
+assert.ok(demoSource.includes('separate from the free Foundation curriculum and Academy membership'),'Demo access distinction required');
+assert.ok(!/<script\b|<iframe\b|<form\b|\b(?:fetch|sendBeacon|localStorage|XMLHttpRequest)\b/.test(demoSource),'Demo card must remain a link, not an embedded runtime or tracking mechanism');
+const discoverySource=readFileSync('src/components/FoundationAcademyDiscovery.astro','utf8');
+assert.ok(discoverySource.indexOf('<FoundationLabDemo />')>discoverySource.indexOf('</section>'),'Existing Academy discovery panel remains intact');
