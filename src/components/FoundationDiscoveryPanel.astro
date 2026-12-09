@@ -13,21 +13,21 @@ const data = {
     note: 'Exact bundles, pricing and access are determined by current product listings.',
     cards: [
       {eyebrow:'START WITH THE BASICS',title:'Free Foundation modules',description:'Build confidence across cloud, networking, Linux and security before choosing a course.',url:'/curriculum/',action:'Explore free modules'},
-      {eyebrow:'CERTIFICATION STUDY',title:'Courses & learning bundles',description:'Compare currently published course offerings and learning bundles on the official storefront.',url:'https://gohackerscloud.com/ghc-offers',action:'View current offers'},
+      {eyebrow:'CERTIFICATION STUDY',title:'Courses & learning bundles',description:'Review the official offers catalog for current course listings and terms.',url:'https://gohackerscloud.com/ghc-offers',action:'View current offers'},
       {eyebrow:'GO DEEPER',title:'AWS certification study guide',description:'Explore a structured, free AWS Cloud Practitioner study resource.',url:'/learning-hub/aws-clf-c02/',action:'Read the study guide'},
     ],
   },
   tests: {
     eyebrow: 'EXAM READINESS',
     title: 'Measure your understanding',
-    summary: 'Start with a free concept check, find available practice tests or revisit the foundations behind each question.',
+    summary: 'Explore the external practice-test listing or start with the free Foundation challenge below.',
     asideLabel: 'Practice and revision shortcuts',
-    action: 'Explore free practice tests',
+    action: 'Check current free-test listings',
     url: 'https://www.gohackerscloud.org/freetest',
     note: 'Free tests and separate paid exam-preparation products may have different features and access terms.',
     cards: [
       {eyebrow:'CHECK YOUR BASICS',title:'Foundation self-checks',description:'Review introductory concepts alongside the Foundation lessons and assessments.',url:'/curriculum/',action:'Explore free modules'},
-      {eyebrow:'PRACTISE QUESTIONS',title:'Available free tests',description:'Find the free practice tests currently published by GoHackersCloud.',url:'https://www.gohackerscloud.org/freetest',action:'Open free tests'},
+      {eyebrow:'PRACTISE QUESTIONS',title:'7-day Foundation challenge',description:'Try seven guided exercises and 21 original knowledge-check questions at your own pace.',url:'/7-day-challenge/',action:'Start free challenge'},
       {eyebrow:'REVIEW YOUR GAPS',title:'Study guides & courses',description:'Revisit learning resources before another practice attempt.',url:'/about-gohackerscloud/courses/',action:'Explore study resources'},
     ],
   },
@@ -86,4 +86,16 @@ const data = {
 @media(max-width:50rem){.ghc-discovery-intro{grid-template-columns:1fr}.ghc-discovery-message{padding:.5rem 0 0}.ghc-discovery-cards{grid-template-columns:repeat(2,minmax(0,1fr))}.ghc-discovery-card:last-child{grid-column:1/-1}}
 @media(max-width:38rem){.ghc-discovery-cards{grid-template-columns:1fr}.ghc-discovery-card:last-child{grid-column:auto}}
 @media(prefers-reduced-motion:reduce){.ghc-discovery-card{transition:none}}
+
+/* P3.3: consistent premium discovery surfaces on the existing two pages. */
+.ghc-discovery{container-type:inline-size}
+.ghc-discovery--tests .ghc-discovery-aside{background:linear-gradient(135deg,#0a1c32,#143650);border-color:#42657e;color:#fff}
+.ghc-discovery--tests .ghc-discovery-aside-kicker{color:#84e7f4}
+.ghc-discovery--tests .ghc-discovery-aside h3{color:#fff}
+.ghc-discovery--tests .ghc-discovery-aside p,.ghc-discovery--tests .ghc-discovery-aside small{color:#d0e1ee}
+.ghc-discovery--tests .ghc-discovery-primary{background:#83e3f1;color:#08273a!important;border-color:#83e3f1}
+.ghc-discovery-card{background:var(--sl-color-bg);border-radius:15px}
+.ghc-discovery-card-go{display:flex;justify-content:space-between;align-items:center;gap:.4rem;min-height:44px;padding:.55rem .7rem;border-radius:8px;background:var(--sl-color-accent-low)}
+@container(max-width:42rem){.ghc-discovery-intro,.ghc-discovery-cards{grid-template-columns:1fr}.ghc-discovery-card:last-child{grid-column:auto}}
+@media(prefers-reduced-motion:reduce){.ghc-discovery-card:hover{transform:none}}
 </style>

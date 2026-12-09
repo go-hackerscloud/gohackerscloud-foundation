@@ -1,0 +1,37 @@
+---
+const routes=[
+ {label:'LEARN · COURSES',title:'Choose structured learning',description:'Compare course formats, certification study and current listing details before enrolling.',href:'/about-gohackerscloud/courses/',action:'Explore courses and bundles'},
+ {label:'PREPARE · TESTS',title:'Check your understanding',description:'Explore exam-preparation guidance, original sample questions and optional practice-test listings.',href:'/about-gohackerscloud/test-engine/',action:'Explore test preparation'},
+ {label:'FREE · FOUNDATION',title:'Try a knowledge check',description:'Seven guided exercises and 21 original questions. No paid subscription required.',href:'/7-day-challenge/',action:'Start the free challenge'},
+];
+---
+<section class="ghc-preparation-discovery" aria-label="Optional learning and assessment resources">
+ <span class="ghc-preparation-kicker">LEARN · PREPARE · REVIEW</span>
+ <h2>Choose the next step that fits your goal</h2>
+ <p>Continue with free Foundation resources, or compare separate courses and exam-preparation products. Access, prices and availability depend on the current product listing.</p>
+ <div class="ghc-preparation-grid">
+ {routes.map(item=>(
+  <a class="ghc-preparation-card" href={item.href}>
+   <span class="ghc-preparation-kicker">{item.label}</span>
+   <strong>{item.title}</strong>
+   <span class="ghc-preparation-description">{item.description}</span>
+   <b>{item.action} <span aria-hidden="true">→</span></b>
+  </a>
+ ))}
+ </div>
+</section>
+<style>
+.ghc-preparation-discovery{margin:1.5rem 0;min-width:0;container-type:inline-size}
+.ghc-preparation-kicker{font-size:.68rem;font-weight:800;letter-spacing:.065em;color:var(--sl-color-accent-high)}
+.ghc-preparation-discovery h2{font-size:clamp(1.35rem,2.4vw,1.9rem)!important;margin:.45rem 0!important}
+.ghc-preparation-discovery p{font-size:.88rem;line-height:1.65;color:var(--sl-color-gray-2)}
+.ghc-preparation-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.8rem;margin-top:.85rem}
+.ghc-preparation-card{display:flex;flex-direction:column;min-width:0;gap:.6rem;padding:1rem;border:1px solid var(--sl-color-gray-5);border-radius:14px;background:var(--sl-color-bg-nav);text-decoration:none!important;color:var(--sl-color-text)!important}
+.ghc-preparation-card strong{font-size:1rem;line-height:1.35}
+.ghc-preparation-description{font-size:.82rem;line-height:1.6;color:var(--sl-color-gray-2)}
+.ghc-preparation-card b{display:flex;align-items:center;justify-content:space-between;gap:.4rem;margin-top:auto;padding:.55rem .65rem;min-height:44px;border-radius:8px;background:var(--sl-color-accent-low);color:var(--sl-color-accent-high);font-size:.8rem}
+.ghc-preparation-card:hover{border-color:var(--sl-color-accent)}
+.ghc-preparation-card:focus-visible{outline:3px solid var(--sl-color-accent);outline-offset:3px}
+@container(max-width:42rem){.ghc-preparation-grid{grid-template-columns:1fr}}
+@media(max-width:42rem){.ghc-preparation-grid{grid-template-columns:1fr}}
+</style>
