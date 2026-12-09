@@ -1,3 +1,4 @@
+import {foundationSidebar,sidebarLinks} from '../src/data/foundation-sidebar.mjs';
 import assert from 'node:assert/strict';
 import {existsSync,readFileSync} from 'node:fs';
 import {join} from 'node:path';
@@ -18,8 +19,8 @@ const startHere=html('/start-here/');
 assert.ok(homepage.includes('/core-it-devops/'));
 assert.ok(startHere.includes('/core-it-devops/'));
 const config=read('astro.config.mjs');
-assert.ok(config.includes("ghcExploreGroups.map(group=>") &&
-  ghcExploreRoutes.includes('/core-it-devops/'),
+assert.ok(config.includes('sidebar: foundationSidebar') &&
+  sidebarLinks().includes('/core-it-devops/') && ghcExploreRoutes.includes('/core-it-devops/'),
   'Core path must remain reachable from the grouped Explore sidebar');
 
 const base='src/content/docs/core-it-devops';
