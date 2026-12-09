@@ -1,3 +1,4 @@
+import {foundationSidebar,sidebarLinks} from '../src/data/foundation-sidebar.mjs';
 import assert from 'node:assert/strict';
 import {existsSync,readFileSync} from 'node:fs';
 import {join} from 'node:path';
@@ -105,8 +106,8 @@ assert.ok(page('/start-here/').includes(route),'Start Here must link to challeng
 assert.ok(page('/paths/students/').includes(route),'Student path must link to challenge');
 assert.ok(page('/paths/professionals/').includes(route),'Professional path must link to challenge');
 const nav=source('astro.config.mjs');
-assert.ok(nav.includes("ghcExploreGroups.map(group=>") &&
-  ghcExploreRoutes.includes('/7-day-challenge/'),
+assert.ok(nav.includes('sidebar: foundationSidebar') &&
+  sidebarLinks(foundationSidebar[0].items).includes('/7-day-challenge/') && ghcExploreRoutes.includes('/7-day-challenge/'),
   'Challenge must be discoverable from the grouped Explore navigation');
 const foundationGroup=ghcExploreGroups.find(group=>group.id==='foundation');
 const careerGroup=ghcExploreGroups.find(group=>group.id==='careers');

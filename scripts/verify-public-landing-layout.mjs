@@ -1,3 +1,4 @@
+import {foundationSidebar,sidebarLinks} from '../src/data/foundation-sidebar.mjs';
 import assert from 'node:assert/strict';
 import {existsSync,readFileSync,readdirSync} from 'node:fs';
 import {join} from 'node:path';
@@ -31,11 +32,8 @@ assert.equal(files('src/content/docs').filter(file=>/^template:\s*splash\s*$/m.t
 // All 17 original Explore destinations retain Starlight's sidebar and
 // explicitly opt in to the 78rem Explore canvas. Four stage guides also opt in.
 const sidebarConfig=read('astro.config.mjs');
-const exploreSidebar=sidebarConfig.split("label: 'Explore GoHackersCloud'")[1]
-  ?.split("label: 'Foundation Learning Stages'")[0]||'';
-assert.ok(exploreSidebar.includes("ghcExploreGroups.map(group=>") &&
-  exploreSidebar.includes("group.links.map(link=>"),
-  'Explore sidebar must use the shared group definitions rather than unrelated flat links');
+assert.ok(sidebarConfig.includes('sidebar: foundationSidebar'));
+for(const route of ['/explore/',...ghcExploreRoutes])assert.ok(sidebarLinks().includes(route),'Missing original Explore route: '+route);
 assert.equal(ghcExploreGroups.length,4,'Explore overview should offer four navigation categories');
 assert.equal(ghcExploreRoutes.length,16,'All sixteen original Explore routes must be retained');
 const exploreRoutes=['/explore/',...ghcExploreRoutes];
@@ -97,15 +95,9 @@ for(const [route,file,stage,expected] of newStageRoutes){
   assert.ok(page.includes('href="'+nav[0]+'"'),
    'All stage guides must link to their siblings: '+route+' to '+nav[0]);
 }
-const navConfig=read('astro.config.mjs');
-assert.ok(navConfig.includes("link: '/learning-stages/'") &&
-  navConfig.includes("link: '/learning-stages/core/'") &&
-  navConfig.includes("link: '/learning-stages/security/'") &&
-  navConfig.includes("link: '/learning-stages/professional/'") &&
-  navConfig.includes("...moduleLinks('core')") &&
-  navConfig.includes("...moduleLinks('security')") &&
-  navConfig.includes("...moduleLinks('professional')"),
-  'Learning Stages sidebar must expose stage guides and preserve direct module links');
+const learningLinks=sidebarLinks(foundationSidebar[1].items);
+for(const [route] of newStageRoutes)assert.ok(learningLinks.includes(route),'Stage guide missing from Learning Tracks: '+route);
+for(const module of foundationModules)assert.ok(learningLinks.includes(module.link),'Module missing from Learning Tracks: '+module.id);
 const stageOverview=built('/learning-stages/');
 for(const module of foundationModules){
  assert.ok(stageOverview.includes('href="'+module.link+'"') &&
@@ -408,15 +400,10 @@ assert.ok(curriculumHub.includes('id="lesson-directory"') &&
   curriculumHub.includes('id="foundation-modules"'),
   'Curriculum module explorer and full lesson syllabus must have stable jump targets');
 const portfolioData=read('src/data/foundation-portfolio-projects.mjs');
-const sidebar=read('astro.config.mjs');
-const lessonSidebar=sidebar.split("label: 'All Foundation Lessons'")[1]
-  ?.split("label: 'Portfolio Projects'")[0] || '';
-assert.ok(!lessonSidebar.includes('autogenerate') &&
-  lessonSidebar.includes('/curriculum/#lesson-directory'),
-  'Do not expose the complete nested Obsidian lesson tree in the sidebar');
-assert.ok(portfolioData.includes("export const foundationPortfolioProjects") &&
-  sidebar.includes('foundationPortfolioGroups.map(group=>'),
-  'Portfolio cards and sidebar must use shared project metadata');
+assert.ok(learningLinks.includes('/curriculum/#lesson-directory'),'Full lesson directory must remain accessible');
+const portfolioGroup=foundationSidebar[2].items.find(group=>group.label==='Portfolio Projects');
+assert.ok(portfolioData.includes('export const foundationPortfolioProjects')&&portfolioGroup?.items,'Portfolio metadata and navigation are required');
+for(const project of foundationPortfolioProjects)assert.ok(sidebarLinks(portfolioGroup.items).includes(foundationPortfolioURL(project.id)),'Missing portfolio project: '+project.id);
 assert.equal(foundationPortfolioProjects.length,6,'Expect six documented Foundation portfolio exercises');
 for(const [i,project] of foundationPortfolioProjects.entries()){
   const route=foundationPortfolioURL(project.id);

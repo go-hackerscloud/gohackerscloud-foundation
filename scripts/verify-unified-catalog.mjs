@@ -1,3 +1,4 @@
+import {foundationSidebar,sidebarLinks} from '../src/data/foundation-sidebar.mjs';
 import assert from 'node:assert/strict';
 import {existsSync,readFileSync} from 'node:fs';
 import {join} from 'node:path';
@@ -82,9 +83,8 @@ assert.ok(about.includes(catalogRoute),'About page missing catalog route');
 assert.ok(courses.includes(catalogRoute),'Courses page missing catalog route');
 
 const config=source('astro.config.mjs');
-const nav=config.slice(config.indexOf("label: 'Explore GoHackersCloud'"),config.indexOf("label: 'Foundation Learning Stages'"));
-assert.ok(nav.includes('ghcExploreGroups.map(group=>'),'Explore navigation must use the shared groups');
-for(const route of [catalogRoute,labRoute])assert.ok(ghcExploreRoutes.includes(route),
+assert.ok(config.includes('sidebar: foundationSidebar'),'Use the canonical sidebar');
+for(const route of [catalogRoute,labRoute])assert.ok(ghcExploreRoutes.includes(route)&&sidebarLinks().includes(route),
   'Missing catalog or lab directory from grouped Explore navigation: '+route);
 const companyGroup=ghcExploreGroups.find(group=>group.id==='company');
 const academyGroup=ghcExploreGroups.find(group=>group.id==='academy');

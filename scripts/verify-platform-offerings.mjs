@@ -1,3 +1,4 @@
+import {foundationSidebar,sidebarLinks} from '../src/data/foundation-sidebar.mjs';
 import assert from 'node:assert/strict';
 import {existsSync, readFileSync} from 'node:fs';
 import {join} from 'node:path';
@@ -50,23 +51,20 @@ const services=pages.get('/about-gohackerscloud/cybersecurity-services/');
 assert.ok(services.includes('https://gohackerscloud.com/cybersecurity-services'),'Missing official B2B services entry');
 assert.ok(services.includes('https://gohackerscloud.com/contact-gohackerscloud'),'Missing B2B enquiry link');
 
-// Verify the first Starlight sidebar group is renamed and ordered as requested.
+// Free learning precedes practical products and company information in the sidebar.
 const config=read('astro.config.mjs');
-const navStart=config.indexOf("label: 'Explore GoHackersCloud'");
-const learningStages=config.indexOf("label: 'Foundation Learning Stages'");
-assert.ok(navStart>0&&learningStages>navStart,'The offerings must be the first learning sidebar section');
-const nav=config.slice(navStart,learningStages);
+assert.ok(config.includes('sidebar: foundationSidebar'));
+assert.deepEqual(foundationSidebar.map(group=>group.label),['Foundation','Learning Tracks','Career Development','Practical Learning','About GoHackersCloud']);
 const routes=['/about-gohackerscloud/','/about-gohackerscloud/courses/',
  '/about-gohackerscloud/test-engine/','/about-gohackerscloud/cybersecurity-services/',
  '/ghc-labs/','/start-here/','/curriculum/'];
-assert.ok(nav.includes("ghcExploreGroups.map(group=>"),'Explore sidebar must use grouped navigation');
 for(const route of routes){
-  assert.ok(ghcExploreRoutes.includes(route),'Missing grouped Explore destination: '+route);
+  assert.ok(ghcExploreRoutes.includes(route)&&sidebarLinks().includes(route),'Missing grouped Explore destination: '+route);
 }
 assert.deepEqual(ghcExploreGroups.map(group=>group.id),
  ['foundation','careers','academy','company'],
  'Free learning and career paths should precede paid product and service categories');
-assert.ok(!nav.includes("label: 'Start Learning'"),'Old first group label remains');
+assert.ok(!foundationSidebar.some(group=>group.label==='Start Learning'),'Old first group label remains');
 const home=routeHtml('/');
 assert.ok(home.includes('ghc-ecosystem-section'),'Homepage is missing offering cards');
 for(const route of routes.slice(0,6)){

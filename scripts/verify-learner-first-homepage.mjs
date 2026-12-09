@@ -1,3 +1,4 @@
+import {foundationSidebar,sidebarLinks} from '../src/data/foundation-sidebar.mjs';
 import assert from 'node:assert/strict';
 import {existsSync,readFileSync} from 'node:fs';
 import {join} from 'node:path';
@@ -90,10 +91,10 @@ assert.equal((homepage.match(/<h1(?:\s|>)/g)||[]).length,1,
   'Homepage should retain Starlight single H1 convention');
 
 const nav=source('astro.config.mjs');
-assert.ok(nav.includes("ghcExploreGroups.map(group=>"),
+assert.ok(nav.includes('sidebar: foundationSidebar'),
   'Audience guides must use the canonical grouped Explore navigation');
 for(const route of [studentRoute,professionalRoute]){
-  assert.ok(ghcExploreRoutes.includes(route),
+  assert.ok(ghcExploreRoutes.includes(route)&&sidebarLinks(foundationSidebar[2].items).includes(route),
     'Audience guide missing from grouped Explore sidebar: '+route);
 }
 const start=html('/start-here/');
