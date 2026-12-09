@@ -510,3 +510,6 @@ for(const route of ['/learning-hub/career-paths/','/learning-hub/certification-p
 console.log('Academy-style Foundation layout QA passed: one splash homepage and 16 sidebar-marked original Explore pages with four additional stage guides, '+ 
  '3 lesson + 4 pathway + 3 portfolio cards, 5 learning-stage + 6 site cards, '+ 
  'Mermaid and existing free lesson/challenge navigation.');
+
+// Run component-local journey checks within the existing CI gate.
+await import('./verify-foundation-v2-journeys.mjs');
