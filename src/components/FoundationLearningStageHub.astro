@@ -11,6 +11,7 @@ const stageLabel=id=>({core:'Core IT & DevOps',security:'Cloud & Cybersecurity',
     <span class="ghc-stage-eyebrow">FOUNDATION · THREE CONNECTED STAGES</span>
     <h2>{selected==='all'?'Choose a learning stage':stageLabel(selected)+' learning journey'}</h2>
     <p>Follow a coherent path from IT fundamentals to cloud, cybersecurity and enterprise skills. Each stage is free independent study. Select a module to open its real Foundation lesson in the focused technical reader.</p>
+    <div class="ghc-stage-facts"><span><strong>{foundationModules.filter(module=>selected==='all'||module.category===selected).length}</strong> free modules</span><span><strong>{groups.length}</strong> {groups.length===1?'learning stage':'learning stages'}</span><span>Self-paced · Free access</span></div>
   </div>
   <nav class="ghc-stage-hub-choices" aria-label="Three Foundation learning stage routes">
     <a href="/learning-stages/" aria-current={selected==='all'?'page':undefined}>All stages</a>
@@ -29,9 +30,10 @@ const stageLabel=id=>({core:'Core IT & DevOps',security:'Cloud & Cybersecurity',
       <div class="ghc-stage-module-grid">
         {foundationModules.filter(module=>module.category===group.id).map(module=>(
           <article class="ghc-stage-module">
-            <span>MODULE {module.id}</span>
+            <div class="ghc-stage-module-label"><span>MODULE {module.id}</span><span>FREE</span></div>
             <h4>{module.title}</h4>
             <p>{module.description}</p>
+            <div class="ghc-stage-outcome"><strong>Learning outcome</strong><p>{module.outcome}</p></div>
             <div class="ghc-stage-module-actions">
               <a href={module.link}>Start first lesson <span aria-hidden="true">→</span></a>
               <a href={'/curriculum/#module-'+module.id}>Full module syllabus <span aria-hidden="true">↗</span></a>
@@ -78,4 +80,23 @@ const stageLabel=id=>({core:'Core IT & DevOps',security:'Cloud & Cybersecurity',
 .ghc-stage-hub a:focus-visible{outline:3px solid var(--sl-color-accent);outline-offset:3px}
 @media(max-width:46rem){.ghc-stage-module-grid{grid-template-columns:1fr}}
 @media(max-width:28rem){.ghc-stage-hub-choices{display:grid;grid-template-columns:1fr}}
+.ghc-stage-hub{container-type:inline-size}
+.ghc-stage-hub-header{padding:clamp(1rem,2.6vw,1.8rem);border-radius:16px;background:radial-gradient(circle at 95% 0%,#16495f,transparent 60%),#0b2037;color:#fff}
+.ghc-stage-hub-header .ghc-stage-eyebrow{color:#91e4ef}
+.ghc-stage-hub-header h2{color:#fff}
+.ghc-stage-hub-header p{color:#c9deeb}
+.ghc-stage-facts{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1rem}
+.ghc-stage-facts span{padding:.45rem .7rem;background:#173b52;border:1px solid #416078;border-radius:8px;color:#d9e9f3;font-size:.8rem}
+.ghc-stage-facts strong{color:#9cebf5}
+.ghc-stage-module{background:var(--sl-color-bg);border-radius:15px;padding:1.15rem;gap:.7rem}
+.ghc-stage-module-label{display:flex;justify-content:space-between;align-items:center;gap:.5rem;font-size:.7rem;font-weight:800;color:var(--sl-color-accent-high)}
+.ghc-stage-module-label span:last-child{padding:.25rem .5rem;background:var(--sl-color-accent-low);border-radius:6px}
+.ghc-stage-module h4{font-size:1.13rem!important}
+.ghc-stage-outcome{margin-top:auto;padding:.7rem;border-radius:9px;background:var(--sl-color-bg-nav)}
+.ghc-stage-outcome strong{display:block;font-size:.72rem;color:var(--sl-color-accent-high);margin-bottom:.3rem}
+.ghc-stage-module-actions{display:grid;grid-template-columns:1fr;gap:.35rem;border:0;padding:0}
+.ghc-stage-module-actions a{display:flex;align-items:center;justify-content:space-between;gap:.5rem;min-height:44px;padding:.55rem .7rem;border-radius:8px;background:var(--sl-color-accent-low);color:var(--sl-color-accent-high);text-decoration:none}
+.ghc-stage-module-actions a:last-child{background:transparent;border:1px solid var(--sl-color-gray-5)}
+.ghc-stage-module-actions a:hover{text-decoration:underline}
+@container(max-width:36rem){.ghc-stage-module-grid{grid-template-columns:1fr}}
 </style>
