@@ -10,12 +10,23 @@ const modules = foundationModules.map(module => {
     .sort((left, right) => left.id.localeCompare(right.id, undefined, {numeric: true}));
   return {...module, lessons};
 });
+const totalResources=modules.reduce((sum,module)=>sum+module.lessons.length,0);
 ---
 <section class="foundation-directory" id="lesson-directory" aria-labelledby="foundation-directory-heading" data-foundation-lesson-directory>
   <div class="foundation-directory-heading">
     <span class="foundation-directory-kicker">LESSON-BY-LESSON NAVIGATION</span>
     <h2 id="foundation-directory-heading">Browse the full Foundation syllabus</h2>
     <p>Open any module to see its published lessons, assessments and practical materials. These links are built from the actual content collection, so new lessons added through Obsidian appear here after the next successful publish.</p>
+  </div>
+  <div class="foundation-resource-review">
+    <h3>My resource review progress</h3>
+    <p>Mark individual lessons, assessments or study materials you have reviewed. This is self-reported study progress, not an assessed result. It does not change your module self-review or challenge record.</p>
+    <label for="foundation-resource-progress">Resources reviewed: <strong data-resource-count>0 / {totalResources}</strong></label>
+    <progress id="foundation-resource-progress" data-resource-progress max={totalResources} value="0">0</progress>
+    <label class="foundation-resource-save"><input type="checkbox" data-resource-save disabled /> Save and restore my resource reviews in this browser</label>
+    <p>Saving is off by default. Enable it again after returning to restore saved reviews. Changes you make before enabling saving are applied to the restored record. No automatic visit tracking, account or server sync.</p>
+    <button type="button" data-resource-clear disabled>Clear resource reviews</button>
+    <p data-resource-status role="status">Enable JavaScript to use the optional review controls. All resource links work without saving.</p>
   </div>
   {foundationGroups.map(group => (
     <div class="foundation-directory-stage">
@@ -26,7 +37,7 @@ const modules = foundationModules.map(module => {
             <summary>
               <span class="foundation-directory-id">MODULE {module.id}</span>
               <span class="foundation-directory-name">{module.title}</span>
-              <span class="foundation-directory-total">{module.lessons.length} resources</span>
+              <span class="foundation-directory-total"><span>{module.lessons.length} resources</span><span class="foundation-resource-module-count" data-resource-module-count hidden>0 / {module.lessons.length} reviewed</span></span>
               <span class="foundation-directory-arrow" aria-hidden="true">⌄</span>
             </summary>
             <div class="foundation-directory-body">
@@ -35,6 +46,7 @@ const modules = foundationModules.map(module => {
                 {module.lessons.map(lesson => (
                   <li class="foundation-directory-lesson">
                     <a class="foundation-directory-link" href={`/${lesson.id}/`}>{lesson.data.title}</a>
+                    <label class="foundation-resource-check"><input type="checkbox" data-resource-review={lesson.id} aria-label={`Reviewed: ${lesson.data.title}`} disabled /> Reviewed</label>
                   </li>
                 ))}
               </ol>
@@ -46,6 +58,82 @@ const modules = foundationModules.map(module => {
     </div>
   ))}
 </section>
+<script>
+import {resourceReviewKey,normalizeResourceReview,setResourceReviewed,mergeResourceEdits} from '../data/foundation-resource-review.mjs';
+for(const root of document.querySelectorAll('[data-foundation-lesson-directory]')){
+ if(!(root instanceof HTMLElement)||root.dataset.resourceReady==='true')continue;
+ const save=root.querySelector('[data-resource-save]');
+ const clear=root.querySelector('[data-resource-clear]');
+ const progress=root.querySelector('[data-resource-progress]');
+ const count=root.querySelector('[data-resource-count]');
+ const status=root.querySelector('[data-resource-status]');
+ if(!(save instanceof HTMLInputElement)||!(clear instanceof HTMLButtonElement)||!(progress instanceof HTMLProgressElement)||!count||!status)continue;
+ const checks=[...root.querySelectorAll('input[data-resource-review]')].filter(el=>el instanceof HTMLInputElement);
+ const validIds=new Set(checks.map(el=>el.dataset.resourceReview));
+ if(!checks.length||validIds.size!==checks.length)continue;
+ const groups=[...root.querySelectorAll('[data-foundation-directory-module]')].map(group=>({
+   checks:[...group.querySelectorAll('input[data-resource-review]')].filter(el=>el instanceof HTMLInputElement),
+   count:group.querySelector('[data-resource-module-count]')
+ }));
+ root.dataset.resourceReady='true';
+ let state=normalizeResourceReview(null,validIds);
+ let saving=false;
+ let edits=new Map();
+ const render=()=>{
+   const reviewed=new Set(state.reviewed);
+   for(const check of checks)check.checked=reviewed.has(check.dataset.resourceReview);
+   count.textContent=reviewed.size+' / '+validIds.size;
+   progress.value=reviewed.size;
+   for(const group of groups)if(group.count instanceof HTMLElement){
+     group.count.hidden=false;
+     group.count.textContent=group.checks.filter(check=>reviewed.has(check.dataset.resourceReview)).length+' / '+group.checks.length+' reviewed';
+   }
+ };
+ const persist=()=>{
+   if(!saving)return;
+   try{window.localStorage.setItem(resourceReviewKey,JSON.stringify(state));edits.clear();}
+   catch{saving=false;save.checked=false;status.textContent='Saving failed. Current reviews remain on this page; an older saved record may still exist.';}
+ };
+ for(const check of checks){
+   check.disabled=false;
+   check.addEventListener('change',()=>{
+     edits.set(check.dataset.resourceReview,check.checked);
+     state=setResourceReviewed(state,check.dataset.resourceReview,check.checked,validIds);
+     persist();render();
+   });
+ }
+ save.disabled=false;clear.disabled=false;save.checked=false;
+ status.textContent='Browser saving is off. Reviews remain on this page only.';
+ save.addEventListener('change',()=>{
+   if(save.checked){
+     try{
+       const raw=window.localStorage.getItem(resourceReviewKey);
+       let saved=null;
+       try{saved=raw?JSON.parse(raw):null;}catch{}
+       state=mergeResourceEdits(saved,edits,validIds);
+       saving=true;
+       status.textContent='Browser saving is on. Valid saved reviews and your current changes are combined.';
+       persist();render();
+     }catch{saving=false;save.checked=false;status.textContent='Browser saving is unavailable. Reviews remain on this page only.';}
+   }else{
+     saving=false;
+     // Retain current page choices if saving is enabled again.
+     edits=new Map(checks.map(check=>[check.dataset.resourceReview,check.checked]));
+     try{window.localStorage.removeItem(resourceReviewKey);status.textContent='Saving is off and the saved resource record was removed.';}
+     catch{status.textContent='Saving is off, but the saved record could not be removed. Clear this site’s browser storage if needed.';}
+   }
+ });
+ clear.addEventListener('click',()=>{
+   if(!window.confirm('Clear all resource reviews? Your module and seven-day challenge records will not be changed.'))return;
+   state=normalizeResourceReview(null,validIds);saving=false;save.checked=false;
+   edits=new Map(checks.map(check=>[check.dataset.resourceReview,false]));
+   try{window.localStorage.removeItem(resourceReviewKey);status.textContent='Resource reviews cleared. Browser saving is off.';}
+   catch{status.textContent='Current reviews cleared, but browser storage could not be removed. Clear this site’s storage if needed.';}
+   render();
+ });
+ render();
+}
+</script>
 <style>
 .foundation-directory{margin:3.1rem 0 2.8rem;scroll-margin-top:1rem}
 .foundation-directory-heading{max-width:74ch;margin-bottom:1.7rem}
@@ -74,4 +162,17 @@ const modules = foundationModules.map(module => {
 .foundation-directory-begin{font-size:.84rem;font-weight:800;text-decoration:none}
 @media(max-width:650px){.foundation-directory-module summary{grid-template-columns:1fr 19px;gap:.32rem .5rem;padding:.9rem}.foundation-directory-id{grid-column:1}.foundation-directory-name{grid-column:1}.foundation-directory-total{grid-column:1}.foundation-directory-arrow{grid-column:2;grid-row:1 / 4}.foundation-directory-body ol{columns:1}}
 @media(prefers-reduced-motion:reduce){.foundation-directory-arrow{transition:none}}
+/* Optional resource controls remain separate from the lesson links. */
+.foundation-resource-review{margin:1rem 0 1.5rem;padding:1rem;border:1px solid var(--sl-color-gray-5);border-radius:12px;background:var(--sl-color-bg-nav)}
+.foundation-resource-review h3{font-size:1.1rem;margin:0 0 .6rem!important}
+.foundation-resource-review p{font-size:.8rem;line-height:1.6;color:var(--sl-color-gray-2)}
+.foundation-resource-review progress{display:block;width:100%;height:12px;margin:.5rem 0;accent-color:var(--sl-color-accent)}
+.foundation-resource-review label{font-size:.82rem}
+.foundation-resource-save,.foundation-resource-check{display:flex;align-items:center;gap:.5rem;min-height:44px}
+.foundation-resource-check{font-size:.75rem;color:var(--sl-color-gray-2)}
+.foundation-resource-check input,.foundation-resource-save input{width:18px;height:18px;flex:none;accent-color:var(--sl-color-accent)}
+.foundation-resource-module-count{display:block;font-size:.7rem;color:var(--sl-color-accent-high)}
+.foundation-resource-module-count[hidden]{display:none}
+.foundation-resource-review button{min-height:44px;padding:.55rem .75rem;font:inherit;font-size:.8rem;border:1px solid var(--sl-color-gray-4);border-radius:8px;background:var(--sl-color-bg);color:var(--sl-color-text)}
+.foundation-directory :is(input,button,a):focus-visible{outline:3px solid var(--sl-color-accent);outline-offset:3px}
 </style>

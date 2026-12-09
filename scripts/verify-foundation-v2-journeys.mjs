@@ -188,3 +188,31 @@ const localSource=readFileSync('src/components/FoundationLocalLearning.astro','u
 assert.ok(!/<iframe\b|<form\b|\b(?:fetch|sendBeacon|XMLHttpRequest|dataLayer|gtag|fbq)\b/.test(localSource),'No network collection or analytics from optional learning panel');
 assert.ok(!localSource.includes('innerHTML'),'Stored values must not become HTML');
 console.log('P4.1 module state and static control checks passed. Browser storage/interaction tests remain manual.');
+
+
+// P4.2: resource reviews use a separate, validated storage record.
+const {resourceReviewKey,normalizeResourceReview,setResourceReviewed,mergeResourceEdits}=await import('../src/data/foundation-resource-review.mjs');
+assert.notEqual(resourceReviewKey,learningStorageKey);
+assert.notEqual(resourceReviewKey,'ghc-foundation-seven-day-challenge-v1');
+const validResourceIds=new Set(['lesson/a','lesson/b']);
+assert.deepEqual(normalizeResourceReview({version:1,reviewed:['lesson/a','lesson/a','stale',null]},validResourceIds),{version:1,reviewed:['lesson/a']});
+assert.deepEqual(normalizeResourceReview({version:2,reviewed:['lesson/a']},validResourceIds),{version:1,reviewed:[]});
+assert.deepEqual(setResourceReviewed(null,'stale',true,validResourceIds),{version:1,reviewed:[]});
+assert.deepEqual(setResourceReviewed({version:1,reviewed:['lesson/a']},'lesson/a',false,validResourceIds),{version:1,reviewed:[]});
+assert.deepEqual(mergeResourceEdits({version:1,reviewed:['lesson/a']},new Map([['lesson/b',true]]),validResourceIds),{version:1,reviewed:['lesson/a','lesson/b']});
+assert.deepEqual(mergeResourceEdits({version:1,reviewed:['lesson/a','lesson/b']},new Map([['lesson/a',false]]),validResourceIds),{version:1,reviewed:['lesson/b']});
+const resourceInputs=tags(localMarkup,'input').filter(t=>attr(t,'data-resource-review')!==undefined);
+const resourceLinks=links(localMarkup,'foundation-directory-link');
+assert.ok(resourceInputs.length>0);
+same(resourceInputs.map(t=>'/'+attr(t,'data-resource-review')+'/'),resourceLinks,'One review control per actual published resource');
+assert.equal(new Set(resourceInputs.map(t=>attr(t,'data-resource-review'))).size,resourceInputs.length,'Unique resource IDs');
+assert.ok(resourceInputs.every(t=>/\sdisabled(?:\s|=|>)/.test(t)&&attr(t,'aria-label')?.startsWith('Reviewed: ')),'Accessible controls disabled without JavaScript');
+assert.equal(tags(localMarkup,'span').filter(t=>/\sdata-resource-module-count(?:\s|=|>)/.test(t)).length,foundationModules.length);
+const resourceProgress=tags(localMarkup,'progress').find(t=>/\sdata-resource-progress(?:\s|=|>)/.test(t));
+assert.equal(Number(attr(resourceProgress,'max')),resourceLinks.length,'Progress denominator derived from published resources');
+assert.ok(localMarkup.includes('data-resource-save')&&localMarkup.includes('data-resource-clear'));
+assert.equal(tags(html('/'),'input').filter(t=>attr(t,'data-resource-review')!==undefined).length,0,'Review controls remain on curriculum');
+const resourceSource=readFileSync('src/components/FoundationLessonDirectory.astro','utf8');
+assert.ok(!/<iframe\b|<form\b|\b(?:fetch|sendBeacon|XMLHttpRequest|dataLayer|gtag|fbq|innerHTML)\b/.test(resourceSource),'Resource review does not send or render saved data as HTML');
+assert.ok(!resourceSource.includes(learningStorageKey),'Do not modify module review storage');
+console.log('P4.2 resource review state and static controls passed; browser interactions require separate verification.');
