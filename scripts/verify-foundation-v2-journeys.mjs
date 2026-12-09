@@ -1,0 +1,64 @@
+// P2.4: inspect component-local links in the compiled site, not merely
+// whether the same URL happens to appear in the global sidebar.
+import assert from 'node:assert/strict';
+import {readFileSync,existsSync} from 'node:fs';
+import {join} from 'node:path';
+import {foundationModules} from '../src/data/foundation-modules.mjs';
+import {foundationStudyWeeks,foundationCoreJourney} from '../src/data/foundation-study-cards.mjs';
+import {ghcCareerPathways,ghcCareerURL,ghcCertURL,ghcInterviewURL} from '../src/data/ghc-career-pathways.mjs';
+
+const html=route=>{
+  const file=join('dist',route.replace(/^\/+/,''),'index.html');
+  assert.ok(existsSync(file),'Missing page '+route);
+  return readFileSync(file,'utf8');
+};
+const attr=(tag,key)=>tag.match(new RegExp('\\s'+key+'="([^"]*)"'))?.[1];
+const hasClass=(tag,name)=>(attr(tag,'class')||'').split(/\s+/).includes(name);
+const tags=(markup,name)=>[...markup.matchAll(new RegExp('<'+name+'\\b[^>]*>','g'))].map(m=>m[0]);
+const links=(markup,cls)=>tags(markup,'a').filter(t=>!cls||hasClass(t,cls)).map(t=>attr(t,'href'));
+const articles=(markup,cls)=>[...markup.matchAll(/<article\b[^>]*>[\s\S]*?<\/article>/g)].map(m=>m[0]).filter(t=>hasClass(t.slice(0,t.indexOf('>')+1),cls));
+const same=(actual,expected,message)=>assert.deepEqual([...actual].sort(),[...expected].sort(),message);
+const home=html('/');
+same(links(home,'ghc-v2-metric'),['/curriculum/','/learning-stages/','/learning-hub/career-paths/','/portfolio/'],'Homepage metrics must link to their actual directories');
+same(links(home,'foundation-primary'),['/start-here/'],'Primary free entry');
+same(links(home,'foundation-secondary'),['/#choose-your-path'],'Path selection link');
+assert.ok(tags(home,'section').some(t=>attr(t,'id')==='choose-your-path')||/\sid="choose-your-path"/.test(home),'Homepage path anchor missing');
+const curriculum=html('/curriculum/');
+same(links(curriculum,'ghc-lessons-hub-card'),['#foundation-modules','#lesson-directory','/start-here/'],'Curriculum entry card destinations');
+const cards=tags(curriculum,'a').filter(t=>hasClass(t,'foundation-module-card'));
+same(cards.map(t=>attr(t,'href')),foundationModules.map(m=>m.link),'Actual curriculum card destinations');
+for(const m of foundationModules){
+ const card=cards.find(t=>attr(t,'href')===m.link);
+ assert.equal(attr(card,'data-module-category'),m.category,'Module filter metadata '+m.id);
+ assert.ok(attr(card,'data-module-query')?.includes(m.id),'Search metadata '+m.id);
+ html(m.link);
+}
+for(const category of ['all','core','security','professional']){
+ const button=tags(curriculum,'button').find(t=>attr(t,'data-module-filter')===category);
+ assert.ok(button,'Missing filter '+category);
+ assert.equal(attr(button,'aria-pressed'),String(category==='all'),'Default filter state');
+}
+for(const [route,category] of [['/learning-stages/','all'],['/learning-stages/core/','core'],['/learning-stages/security/','security'],['/learning-stages/professional/','professional']]){
+ const expected=foundationModules.filter(m=>category==='all'||m.category===category);
+ const actual=articles(html(route),'ghc-stage-module');
+ assert.equal(actual.length,expected.length,'Stage card inventory '+route);
+ same(actual.flatMap(card=>links(card)),expected.flatMap(m=>[m.link,'/curriculum/#module-'+m.id]),'Stage cards must link to lessons and syllabus '+route);
+ for(const m of expected)assert.ok(curriculum.includes('id="module-'+m.id+'"'),'Missing syllabus anchor '+m.id);
+}
+const weekly=articles(html('/study-plan/'),'ghc-study-card');
+assert.equal(weekly.length,12);
+for(const [i,week] of foundationStudyWeeks.entries()){
+ same(links(weekly[i]),week.modules.map(id=>foundationModules.find(m=>m.id===id).link),'Weekly links '+week.week);
+}
+const core=articles(html('/core-it-devops/'),'ghc-study-card');
+assert.equal(core.length,7);
+for(const [i,item] of foundationCoreJourney.entries())same(links(core[i]),[item.href],'Core guide '+item.id);
+for(const [route,primary] of [['career-paths',ghcCareerURL],['certification-paths',ghcCertURL],['interview-paths',ghcInterviewURL]]){
+ const roles=articles(html('/learning-hub/'+route+'/'),'ghc-route-card');
+ assert.equal(roles.length,ghcCareerPathways.length);
+ for(const [i,role] of ghcCareerPathways.entries()){
+  same(links(roles[i]),[ghcCareerURL(role.id),ghcCertURL(role.id),ghcInterviewURL(role.id)],'Role card destinations '+role.id);
+  same(links(roles[i],'ghc-role-primary'),[primary(role.id)],'Correct primary action '+role.id);
+ }
+}
+console.log('P2.4 static journey checks passed: actual homepage, curriculum, stage, weekly, Core IT and role card destinations. Interactive browser checks remain separate.');
