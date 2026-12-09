@@ -11,6 +11,20 @@ Language: English
 - [Foundation home](https://foundation.gohackerscloud.com/): Curriculum overview and recommended learning sequence.
 - [90-Day Learning Plan](https://foundation.gohackerscloud.com/foundation/gohackerscloud-foundation/00-welcome-to-gohackerscloud/12-90-day-learning-plan/): Suggested self-study schedule and milestones.
 
+- [Start Here](https://foundation.gohackerscloud.com/start-here/): Guided introduction for learners new to IT, cloud and cybersecurity.
+- [Foundation curriculum](https://foundation.gohackerscloud.com/curriculum/): All 16 free modules and the full published resource syllabus.
+- [Learning stages](https://foundation.gohackerscloud.com/learning-stages/): Three connected stages for technical, cloud and security, and enterprise skills.
+- [12-week study plan](https://foundation.gohackerscloud.com/study-plan/): Flexible self-study schedule with independent practice and links to the learning resources.
+- [Seven-day Foundation challenge](https://foundation.gohackerscloud.com/7-day-challenge/): Free guided activities and original self-check questions.
+
+## Career and practical learning
+
+- [Portfolio projects](https://foundation.gohackerscloud.com/portfolio/): Guided independent projects and technical evidence worksheets.
+- [Career roadmaps](https://foundation.gohackerscloud.com/learning-hub/career-paths/): Nine cybersecurity career pathways.
+- [Certification guides](https://foundation.gohackerscloud.com/learning-hub/certification-paths/): Independent certification guidance, not credentials awarded by Foundation.
+- [Interview preparation](https://foundation.gohackerscloud.com/learning-hub/interview-paths/): Role-specific technical and scenario questions.
+- [Academy and Labs overview](https://foundation.gohackerscloud.com/ghc-labs/): Optional separate Academy tracks, access information and authorized lab workflow. Access is subject to membership terms.
+
 ## Example lessons
 
 - [HTTP and HTTPS](https://foundation.gohackerscloud.com/foundation/gohackerscloud-foundation/02-networking-fundamentals/09-http-https/): Browser requests, TLS, status codes, and common troubleshooting commands.
@@ -26,4 +40,6 @@ Language: English
 - [GoHackersCloud](https://gohackerscloud.com/): Official website.
 - [GoHackersCloud Academy](https://academy.gohackerscloud.com/): Advanced learning pathways and hands-on cybersecurity labs.
 
-The Foundation is public educational content. Do not infer that it grants paid Academy access, professional certification, or a job guarantee.
+The Foundation is public educational content. Optional personal review and bookmark records remain browser-local and are not verified assessments. Do not infer that Foundation grants paid Academy access, professional certification, or a job guarantee. Studio and AI Voice Assistant are developing products; see the [platform overview](https://foundation.gohackerscloud.com/about-gohackerscloud/) for current descriptions.
+
+This file is a descriptive resource guide, not authorization to train models, a guarantee of indexing, or a replacement for robots.txt and applicable content terms.
