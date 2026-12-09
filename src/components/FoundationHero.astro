@@ -11,12 +11,12 @@ const steps = [
   <div class="foundation-hero-copy">
     <span class="foundation-eyebrow">GOHACKERSCLOUD FOUNDATION · FREE LEARNING</span>
     <h2>Learn IT, Cloud, Cybersecurity & AI.<br /><span>Free, at your own pace.</span></h2>
-    <p>Explore 16 structured Foundation modules with clear explanations, architecture diagrams and safe independent practice. Start as a beginner or choose a focused route for your professional goals.</p>
+    <p>Explore free, structured technology lessons with clear explanations, architecture diagrams and safe independent practice. Start as a beginner or choose a focused route for your professional goals.</p>
     <div class="foundation-hero-actions">
       <a class="foundation-primary" href="/start-here/">Start free learning <span aria-hidden="true">→</span></a>
       <a class="foundation-secondary" href="/#choose-your-path">Choose your path <span aria-hidden="true">↗</span></a>
     </div>
-    <p class="foundation-hero-preview">Want to try a real lesson first? <a href="/foundation/gohackerscloud-foundation/01-it-fundamentals/01-computer-hardware/">Open IT Fundamentals</a>.</p>
+    <p class="foundation-hero-preview"><a href="/curriculum/">Explore the complete curriculum</a> · Want to try a real lesson first? <a href="/foundation/gohackerscloud-foundation/01-it-fundamentals/01-computer-hardware/">Open IT Fundamentals</a>.</p>
     <ul class="foundation-points" aria-label="Foundation benefits">
       <li>16 free learning modules</li>
       <li>Practical, beginner-friendly examples</li>
@@ -36,7 +36,7 @@ const steps = [
 </div>
 <style>
 .foundation-hero-frame{min-width:0;container-type:inline-size}
-.foundation-hero{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(235px,.85fr);gap:2rem;align-items:center;padding:clamp(1.4rem,3.6vw,3.5rem);border:1px solid #23425d;border-radius:20px;background:radial-gradient(circle at 88% 0%,#154b61 0%,transparent 42%),linear-gradient(135deg,#071629,#0b2541);color:#f8fafc;margin:.7rem 0 2.4rem;overflow:hidden}
+.foundation-hero{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(235px,.85fr);gap:1.5rem;align-items:center;padding:clamp(1.4rem,3vw,2.75rem);border:1px solid #23425d;border-radius:20px;background:radial-gradient(circle at 88% 0%,#154b61 0%,transparent 42%),linear-gradient(135deg,#071629,#0b2541);color:#f8fafc;margin:.3rem 0 1.25rem;overflow:hidden}
 .foundation-eyebrow{font-size:.7rem;font-weight:800;letter-spacing:.1em;color:#8edff0}
 .foundation-hero h2{font-size:clamp(2.1rem,3.5vw,3.55rem)!important;line-height:1.08;letter-spacing:-.045em;color:#fff;margin:.75rem 0 1.15rem!important}
 .foundation-hero h2 span{color:#8be3f3}
@@ -61,8 +61,7 @@ const steps = [
 .foundation-process li:last-child{border-bottom:0}
 .foundation-process li span:first-child{font-size:.68rem;color:#98b9ce}
 .foundation-process li span:last-child{color:#62e8ae}
-/* The Foundation homepage now retains both Starlight sidebars.
-   Responsive hero columns follow the actual reading width, not the viewport. */
+/* The homepage splash uses the same responsive reading-width rules as Academy. */
 @container (max-width:62rem){.foundation-hero{grid-template-columns:1fr;gap:1.4rem}.foundation-hero-graphic{max-width:450px}.foundation-process{transform:none}.foundation-hero h2{font-size:clamp(2rem,4vw,3.25rem)!important}}
 @media(max-width:850px){.foundation-hero{grid-template-columns:1fr}.foundation-process{transform:none}.foundation-hero-graphic{max-width:450px}}
 @media(max-width:540px){.foundation-hero{padding:1.4rem}.foundation-hero-graphic{display:none}.foundation-hero-actions a{width:100%}}

@@ -11,7 +11,7 @@ const built=route=>{
   return read(path);
 };
 
-const splash=[];
+const splash=[['/','src/content/docs/index.mdx']];
 for(const [route,file] of splash){
   const mdx=read(file);
   assert.match(mdx,/^template:\s*splash\s*$/m,'Expected public landing page '+route);
@@ -196,13 +196,16 @@ const h1=html=>(html.match(/<h1(?:\s|>)/g)||[]).length;
 const cards=(html,name)=>(html.match(new RegExp('class="[^"]*\\b'+name+'\\b[^"]*"','g'))||[]).length;
 const home=built('/');
 const foundationHomeHero=read('src/components/FoundationHero.astro');
-assert.ok(!/^template:\s*splash\s*$/m.test(read('src/content/docs/index.mdx')) &&
-  home.includes('data-has-sidebar') && home.includes('ghc-foundation-home-marker'),
-  'Foundation Home must preserve main sidebar and the 78rem Explore width');
+assert.ok(/^template:\s*splash\s*$/m.test(read('src/content/docs/index.mdx')) &&
+  !/<html\b[^>]*\bdata-has-sidebar\b/.test(home) && home.includes('ghc-foundation-home-marker'),
+  'Only Foundation Home uses the approved sidebar-free splash and 78rem canvas');
+for(const route of exploreRoutes.filter(route=>route!=='/')){
+  assert.ok(/<html\b[^>]*\bdata-has-sidebar\b/.test(built(route)), 'Non-home Explore sidebar must remain: '+route);
+}
 assert.ok(foundationHomeHero.includes('container-type:inline-size') &&
   foundationHomeHero.includes('@container (max-width:62rem)') &&
   foundationHomeHero.includes('foundation-hero-graphic'),
-  'Foundation hero must stack gracefully beside persistent sidebars');
+  'Foundation hero must stack gracefully at narrow content widths');
 const homeSource=read('src/content/docs/index.mdx');
 const homeCards=read('src/components/FoundationHomeCards.astro');
 for(const marker of ['<FoundationHero />','<FoundationAudiencePaths />',
@@ -477,6 +480,6 @@ assert.ok(challenge.includes('ghc-challenge-rail')&&
   challenge.includes('data-save-progress')&&challenge.includes('data-clear-progress'),
   'Previous challenge sidebar and privacy settings must remain intact');
 
-console.log('Academy-style Foundation layout QA passed: 17 sidebar-marked original Explore pages with four additional stage guides, '+ 
+console.log('Academy-style Foundation layout QA passed: one splash homepage and 16 sidebar-marked original Explore pages with four additional stage guides, '+ 
  '3 lesson + 4 pathway + 3 portfolio cards, 5 learning-stage + 6 site cards, '+ 
  'Mermaid and existing free lesson/challenge navigation.');
