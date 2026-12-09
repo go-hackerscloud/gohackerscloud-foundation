@@ -129,3 +129,33 @@ for(const route of ['/','/curriculum/','/ghc-labs/'])assert.equal(articles(html(
 const innovationSource=readFileSync('src/components/FoundationInnovation.astro','utf8');
 assert.ok(!/<script\b|<iframe\b|<form\b|\b(?:fetch|sendBeacon|localStorage|XMLHttpRequest)\b/.test(innovationSource),'No runtime, form or tracking integration');
 assert.ok(!/https?:\/\//.test(innovationSource),'No external product launch destination before public release approval');
+
+
+// P3.5: passive conversion annotations, not active analytics.
+const conversionEventByDestination={
+ '/ghc-labs/':'academy_discovery_click',
+ 'https://gohackerscloud.com/hands-on-cybersecurity-labs':'membership_options_click',
+ 'https://gohackerscloud.com/lab-015':'lab_demo_click',
+ '/about-gohackerscloud/courses/':'course_discovery_click',
+ '/about-gohackerscloud/test-engine/':'test_discovery_click',
+ 'https://www.gohackerscloud.org/courses':'course_catalog_click',
+ 'https://gohackerscloud.com/ghc-offers':'course_offers_click',
+ 'https://www.gohackerscloud.org/freetest':'free_test_listing_click',
+};
+for(const [route,expected] of [
+ ['/',['academy_discovery_click','academy_discovery_click','membership_options_click','lab_demo_click','course_discovery_click','test_discovery_click']],
+ ['/curriculum/',['academy_discovery_click','membership_options_click','lab_demo_click']],
+ ['/ghc-labs/',['lab_demo_click']],
+ ['/study-plan/',['course_discovery_click','test_discovery_click']],
+ ['/about-gohackerscloud/courses/',['course_catalog_click','course_offers_click']],
+ ['/about-gohackerscloud/test-engine/',['free_test_listing_click']],
+]){
+ const marked=tags(html(route),'a').filter(t=>attr(t,'data-ghc-conversion')!==undefined);
+ same(marked.map(t=>attr(t,'data-ghc-conversion')),expected,'Exact passive conversion annotations '+route);
+ for(const tag of marked)assert.equal(attr(tag,'data-ghc-conversion'),conversionEventByDestination[attr(tag,'href')],'Conversion intent must match destination '+route);
+}
+for(const name of ['FoundationAcademyDiscovery','FoundationLabDemo','FoundationPreparationDiscovery','GoHackersCloudOfferings','FoundationDiscoveryPanel']){
+ const source=readFileSync('src/components/'+name+'.astro','utf8');
+ assert.ok(!/<script\b|<iframe\b|<form\b|\b(?:fetch|sendBeacon|localStorage|XMLHttpRequest|dataLayer|gtag|fbq)\b/.test(source),'Measurement metadata must not activate collection '+name);
+}
+console.log('P3.5 passive conversion metadata checks passed; no analytics delivery or transaction verification is implied.');
