@@ -1,0 +1,44 @@
+---
+import {foundationStudyWeeks,foundationCoreJourney} from '../data/foundation-study-cards.mjs';
+import {foundationModules} from '../data/foundation-modules.mjs';
+const isPlan=Astro.props.variant==='plan';
+const cards=isPlan?foundationStudyWeeks:foundationCoreJourney;
+const moduleFor=id=>{
+  const module=foundationModules.find(item=>item.id===id);
+  if(!module)throw new Error('Unknown study plan module: '+id);
+  return module;
+};
+---
+<section class="ghc-study-card-directory" aria-label={isPlan?'Twelve-week example schedule':'Seven-module Core IT journey'}>
+  {isPlan&&<h2>Explore your 12-week study plan</h2>}
+  <div class="ghc-study-card-grid">
+    {cards.map(card=>(
+      <article class="ghc-study-card">
+        <span class="ghc-study-card-step">{isPlan?'WEEK '+String(card.week).padStart(2,'0'):'MODULE '+card.id}</span>
+        <h3>{card.title}</h3>
+        {!isPlan&&<p class="ghc-study-card-reason">{card.reason}</p>}
+        <div class="ghc-study-card-evidence"><strong>{isPlan?'Small independent practice':'Evidence to produce'}</strong><p>{card.evidence}</p></div>
+        <nav aria-label={'Learning links for '+card.title}>
+          {isPlan?card.modules.map(id=><a href={moduleFor(id).link}>{moduleFor(id).title} <span aria-hidden="true">→</span></a>):<a href={card.href}>Open module guide <span aria-hidden="true">→</span></a>}
+        </nav>
+      </article>
+    ))}
+  </div>
+</section>
+<style>
+.ghc-study-card-directory{margin:1rem 0 1.8rem;min-width:0;container-type:inline-size}
+.ghc-study-card-directory h2{font-size:clamp(1.35rem,2.4vw,1.9rem);margin:0 0 1rem!important}
+.ghc-study-card-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.9rem}
+.ghc-study-card{display:flex;flex-direction:column;gap:.65rem;min-width:0;padding:1.15rem;border:1px solid var(--sl-color-gray-5);border-radius:15px;background:var(--sl-color-bg)}
+.ghc-study-card-step{align-self:flex-start;padding:.35rem .65rem;border-radius:7px;background:var(--sl-color-accent-low);color:var(--sl-color-accent-high);font-size:.72rem;font-weight:800;letter-spacing:.06em}
+.ghc-study-card h3{font-size:1.08rem!important;line-height:1.35;margin:0!important}
+.ghc-study-card-reason,.ghc-study-card-evidence p{font-size:.83rem;line-height:1.6;color:var(--sl-color-gray-2);margin:0!important}
+.ghc-study-card-evidence{margin-top:auto;padding:.75rem;border-radius:9px;background:var(--sl-color-bg-nav)}
+.ghc-study-card-evidence strong{display:block;font-size:.72rem;color:var(--sl-color-accent-high);margin-bottom:.3rem}
+.ghc-study-card nav{display:grid;gap:.35rem}
+.ghc-study-card nav a{display:flex;align-items:center;justify-content:space-between;gap:.5rem;min-height:44px;padding:.55rem .75rem;border-radius:8px;background:var(--sl-color-accent-low);color:var(--sl-color-accent-high);font-size:.8rem;font-weight:750;text-decoration:none}
+.ghc-study-card nav a:hover{text-decoration:underline}
+.ghc-study-card nav a:focus-visible{outline:3px solid var(--sl-color-accent);outline-offset:3px}
+@container(max-width:36rem){.ghc-study-card-grid{grid-template-columns:1fr}}
+@media(max-width:38rem){.ghc-study-card-grid{grid-template-columns:1fr}}
+</style>
