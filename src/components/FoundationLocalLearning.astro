@@ -1,0 +1,127 @@
+---
+import {foundationModules} from '../data/foundation-modules.mjs';
+---
+<section class="ghc-local-learning" id="my-learning" aria-labelledby="ghc-local-learning-heading" data-local-learning>
+ <div class="ghc-learning-intro">
+  <span class="ghc-learning-kicker">MY FOUNDATION LEARNING · OPTIONAL</span>
+  <h2 id="ghc-local-learning-heading">Your learning journey</h2>
+  <p>Choose your next module and mark topics you have personally reviewed. This is your own study record, not an assessed completion or certification.</p>
+ </div>
+ <div class="ghc-learning-summary">
+  <div><strong data-reviewed-count>0 / {foundationModules.length}</strong><span>Modules self-reviewed</span></div>
+  <div><strong data-reviewed-percent>0%</strong><span>Self-reported progress</span></div>
+ </div>
+ <label class="ghc-learning-progress-label" for="ghc-learning-progress">Your module review progress</label>
+ <progress id="ghc-learning-progress" data-learning-progress max={foundationModules.length} value="0">0</progress>
+ <div class="ghc-learning-resume">
+  <label for="ghc-learning-next">Choose your next module</label>
+  <select id="ghc-learning-next" data-next-module disabled>
+   {foundationModules.map(module=><option value={module.id}>{module.id} · {module.title}</option>)}
+  </select>
+  <a data-resume-module href={foundationModules[0].link}>Open selected module <span aria-hidden="true">→</span></a>
+ </div>
+ <details class="ghc-learning-checklist">
+  <summary>Review your 16 Foundation modules</summary>
+  <div class="ghc-learning-modules">
+   {foundationModules.map(module=>(
+    <label><input type="checkbox" data-review-module={module.id} disabled /> <span>{module.id} · {module.title}</span></label>
+   ))}
+  </div>
+ </details>
+ <div class="ghc-learning-privacy">
+  <p>Your choices stay in this page until you explicitly enable browser saving. Saving is optional, on this device and browser only. To restore a saved record on a future visit, select the same option again. No account, automatic visit history, assessment results or server sync.</p>
+  <label><input type="checkbox" data-learning-save disabled /> Save and restore my module choices in this browser</label>
+  <button type="button" data-learning-reset disabled>Clear my module progress</button>
+  <p data-learning-status role="status">Browser saving is off. Enable JavaScript to use the optional progress controls.</p>
+ </div>
+</section>
+<script>
+import {emptyLearning,normalizeLearning,reviewModule,chooseModule,learningSummary,learningStorageKey} from '../data/foundation-local-learning.mjs';
+for(const root of document.querySelectorAll('[data-local-learning]')){
+ if(!(root instanceof HTMLElement)||root.dataset.learningReady==='true')continue;
+ const next=root.querySelector('[data-next-module]');
+ const save=root.querySelector('[data-learning-save]');
+ const reset=root.querySelector('[data-learning-reset]');
+ const resume=root.querySelector('[data-resume-module]');
+ const count=root.querySelector('[data-reviewed-count]');
+ const percent=root.querySelector('[data-reviewed-percent]');
+ const progress=root.querySelector('[data-learning-progress]');
+ const status=root.querySelector('[data-learning-status]');
+ const checks=[...root.querySelectorAll('[data-review-module]')];
+ if(!(next instanceof HTMLSelectElement)||!(save instanceof HTMLInputElement)||!(reset instanceof HTMLButtonElement)||!(resume instanceof HTMLAnchorElement)||!(progress instanceof HTMLProgressElement)||!count||!percent||!status)continue;
+ root.dataset.learningReady='true';
+ let state=emptyLearning();
+ let saving=false;
+ let changed=false;
+ const render=()=>{
+  const summary=learningSummary(state);
+  count.textContent=summary.reviewed+' / '+summary.total;
+  percent.textContent=summary.percent+'%';
+  progress.value=summary.reviewed;
+  next.value=state.next;
+  resume.href=summary.next.link;
+  for(const check of checks)if(check instanceof HTMLInputElement)check.checked=state.reviewed.includes(check.dataset.reviewModule);
+ };
+ const persist=()=>{
+  if(!saving)return;
+  try{window.localStorage.setItem(learningStorageKey,JSON.stringify(state));}
+  catch{saving=false;save.checked=false;status.textContent='Browser saving failed. Current choices remain on this page only; an older saved record may still exist.';}
+ };
+ next.disabled=false;save.disabled=false;reset.disabled=false;save.checked=false;
+ status.textContent='Browser saving is off. Your choices remain on this page only.';
+ next.addEventListener('change',()=>{state=chooseModule(state,next.value);changed=true;persist();render();});
+ for(const check of checks){
+  if(!(check instanceof HTMLInputElement))continue;
+  check.disabled=false;
+  check.addEventListener('change',()=>{state=reviewModule(state,check.dataset.reviewModule,check.checked);changed=true;persist();render();});
+ }
+ save.addEventListener('change',()=>{
+  if(save.checked){
+   try{
+    const raw=window.localStorage.getItem(learningStorageKey);
+    if(raw&&!changed){
+     try{state=normalizeLearning(JSON.parse(raw));}catch{state=emptyLearning();}
+    }
+    saving=true;
+    status.textContent=changed?'Browser saving is on. Your current choices replace any previous saved module record.':'Browser saving is on. Any valid saved module record has been restored.';
+    persist();render();
+   }catch{saving=false;save.checked=false;status.textContent='Browser saving is unavailable. Your choices remain on this page only.';}
+  }else{
+   saving=false;
+   try{window.localStorage.removeItem(learningStorageKey);status.textContent='Saving is off and the saved module record was removed. Current choices remain on this page.';}
+   catch{status.textContent='Saving is off, but the browser could not remove the saved record. Clear this site’s storage in your browser if needed.';}
+  }
+ });
+ reset.addEventListener('click',()=>{
+  if(!window.confirm('Clear your self-reviewed modules and selected next module? This does not clear the separate seven-day challenge.'))return;
+  state=emptyLearning();saving=false;changed=false;save.checked=false;
+  try{window.localStorage.removeItem(learningStorageKey);status.textContent='Module progress cleared. Browser saving is off.';}
+  catch{status.textContent='Current module progress cleared, but browser storage could not be removed. Clear this site’s storage if needed.';}
+  render();
+ });
+ render();
+}
+</script>
+<style>
+.ghc-local-learning{margin:1.25rem 0 1.8rem;padding:clamp(1rem,2.5vw,1.6rem);border:1px solid var(--sl-color-gray-5);border-radius:16px;background:var(--sl-color-bg-nav);min-width:0;scroll-margin-top:calc(var(--sl-nav-height,4rem) + 1rem)}
+.ghc-learning-kicker{font-size:.68rem;letter-spacing:.07em;font-weight:800;color:var(--sl-color-accent-high)}
+.ghc-learning-intro h2{font-size:clamp(1.4rem,2.4vw,1.9rem)!important;margin:.4rem 0!important}
+.ghc-local-learning p{font-size:.83rem;line-height:1.6;color:var(--sl-color-gray-2)}
+.ghc-learning-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem;margin:.9rem 0}
+.ghc-learning-summary div{display:grid;gap:.2rem;padding:.8rem;border-radius:9px;background:var(--sl-color-bg);border:1px solid var(--sl-color-gray-5)}
+.ghc-learning-summary strong{font-size:1.5rem;color:var(--sl-color-accent-high);line-height:1.2}
+.ghc-learning-summary span,.ghc-learning-progress-label{font-size:.76rem}
+.ghc-local-learning progress{display:block;width:100%;height:12px;accent-color:var(--sl-color-accent);margin:.4rem 0 1rem}
+.ghc-learning-resume{display:grid;gap:.5rem}
+.ghc-learning-resume select{width:100%;min-width:0;min-height:44px;padding:.5rem;border:1px solid var(--sl-color-gray-4);border-radius:8px;background:var(--sl-color-bg);color:var(--sl-color-text);font:inherit;font-size:.85rem}
+.ghc-learning-resume a{display:flex;justify-content:space-between;align-items:center;gap:.5rem;min-height:44px;padding:.55rem .75rem;border-radius:8px;background:var(--sl-color-accent-low);color:var(--sl-color-accent-high);font-size:.85rem;font-weight:750;text-decoration:none}
+.ghc-learning-checklist{margin:1rem 0;border:1px solid var(--sl-color-gray-5);border-radius:8px;padding:.75rem}
+.ghc-learning-checklist summary{cursor:pointer;font-weight:700;min-height:44px;align-content:center}
+.ghc-learning-modules{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.45rem;margin:.5rem 0}
+.ghc-learning-modules label,.ghc-learning-privacy label{display:flex;align-items:center;gap:.65rem;min-height:44px;font-size:.82rem}
+.ghc-local-learning input{flex:none;accent-color:var(--sl-color-accent);width:18px;height:18px}
+.ghc-learning-privacy{border-top:1px solid var(--sl-color-gray-5);padding-top:.65rem}
+.ghc-learning-privacy button{font:inherit;font-size:.78rem;min-height:44px;padding:.5rem .7rem;border-radius:7px;border:1px solid var(--sl-color-gray-4);background:var(--sl-color-bg);color:var(--sl-color-text);cursor:pointer}
+.ghc-local-learning :is(a,button,input,select,summary):focus-visible{outline:3px solid var(--sl-color-accent);outline-offset:3px}
+@media(max-width:50rem){.ghc-learning-modules{grid-template-columns:1fr}}
+</style>
