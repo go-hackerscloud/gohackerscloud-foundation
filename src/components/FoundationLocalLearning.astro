@@ -7,6 +7,11 @@ import {foundationModules} from '../data/foundation-modules.mjs';
   <h2 id="ghc-local-learning-heading">Your learning journey</h2>
   <p>Choose your next module and mark topics you have personally reviewed. This is your own study record, not an assessed completion or certification.</p>
  </div>
+ <nav class="ghc-learning-shortcuts" aria-label="My learning dashboard shortcuts">
+  <a class="ghc-learning-shortcut" href="#resource-review">Individual resource reviews</a>
+  <a class="ghc-learning-shortcut" href="#my-bookmarks">Bookmarks &amp; continue learning</a>
+  <a class="ghc-learning-shortcut" href="/7-day-challenge/">Seven-day challenge</a>
+ </nav>
  <div class="ghc-learning-summary">
   <div><strong data-reviewed-count>0 / {foundationModules.length}</strong><span>Modules self-reviewed</span></div>
   <div><strong data-reviewed-percent>0%</strong><span>Self-reported progress</span></div>
@@ -124,4 +129,6 @@ for(const root of document.querySelectorAll('[data-local-learning]')){
 .ghc-learning-privacy button{font:inherit;font-size:.78rem;min-height:44px;padding:.5rem .7rem;border-radius:7px;border:1px solid var(--sl-color-gray-4);background:var(--sl-color-bg);color:var(--sl-color-text);cursor:pointer}
 .ghc-local-learning :is(a,button,input,select,summary):focus-visible{outline:3px solid var(--sl-color-accent);outline-offset:3px}
 @media(max-width:50rem){.ghc-learning-modules{grid-template-columns:1fr}}
+.ghc-learning-shortcuts{display:flex;flex-wrap:wrap;gap:.5rem;margin:.85rem 0}
+.ghc-learning-shortcut{display:inline-flex;align-items:center;min-height:44px;padding:.45rem .65rem;border-radius:8px;border:1px solid var(--sl-color-gray-5);background:var(--sl-color-bg);font-size:.8rem;color:var(--sl-color-accent-high);font-weight:700;text-decoration:none}
 </style>
