@@ -13,11 +13,11 @@ import {foundationModules} from '../data/foundation-modules.mjs';
   <a class="ghc-learning-shortcut" href="/7-day-challenge/">Seven-day challenge</a>
  </nav>
  <div class="ghc-learning-summary">
-  <div><strong data-reviewed-count>0 / {foundationModules.length}</strong><span>Modules self-reviewed</span></div>
+  <div><strong data-reviewed-count role="status" aria-atomic="true">0 / {foundationModules.length}</strong><span>Modules self-reviewed</span></div>
   <div><strong data-reviewed-percent>0%</strong><span>Self-reported progress</span></div>
  </div>
  <label class="ghc-learning-progress-label" for="ghc-learning-progress">Your module review progress</label>
- <progress id="ghc-learning-progress" data-learning-progress max={foundationModules.length} value="0">0</progress>
+ <progress id="ghc-learning-progress" aria-label="Modules self-reviewed out of sixteen" data-learning-progress max={foundationModules.length} value="0">0</progress>
  <div class="ghc-learning-resume">
   <label for="ghc-learning-next">Choose your next module</label>
   <select id="ghc-learning-next" data-next-module disabled>
