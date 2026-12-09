@@ -250,3 +250,31 @@ assert.ok(!/<iframe\b|<form\b|\b(?:fetch|sendBeacon|XMLHttpRequest|dataLayer|gta
 assert.ok(!bookmarkSource.includes(learningStorageKey)&&!bookmarkSource.includes(resourceReviewKey),'Preserve prior storage records');
 assert.ok(bookmarkSource.includes('data-pagefind-ignore'),'Avoid duplicate indexed resource labels');
 console.log('P4.3 bookmark state, exact resource inventory and dashboard navigation checks passed; browser interactions require separate verification.');
+
+
+// P5.1: assert rendered semantics, not script selector occurrences.
+for(const [tagName,marker] of [['strong','data-reviewed-count'],['strong','data-resource-count'],['p','data-bookmark-next-title'],['p','data-bookmark-announcement'],['p','data-module-count']]){
+ const matching=tags(localMarkup,tagName).filter(tag=>new RegExp('\\s'+marker+'(?:\\s|=|>)').test(tag));
+ assert.equal(matching.length,1,'Exactly one accessible status element: '+marker);
+ assert.equal(attr(matching[0],'role'),'status');
+ assert.equal(attr(matching[0],'aria-atomic'),'true');
+}
+for(const [id,label] of [['ghc-learning-progress','Modules self-reviewed out of sixteen'],['foundation-resource-progress','Published resources self-reviewed']]){
+ const tag=tags(localMarkup,'progress').find(t=>attr(t,'id')===id);
+ assert.ok(tag,'Progress indicator '+id);
+ assert.equal(attr(tag,'aria-label'),label);
+}
+for(const [markup,action] of [[home,'Start this module'],[localMarkup,'Start learning']]){
+ const moduleCards=tags(markup,'a').filter(t=>hasClass(t,'foundation-module-card'));
+ assert.ok(moduleCards.length>0);
+ for(const tag of moduleCards)assert.ok(attr(tag,'aria-label')?.startsWith(action+': Module '),'Accessible card name includes its visible action');
+}
+for(const id of ['my-learning','my-bookmarks','resource-review','ghc-learning-next','ghc-bookmark-select','ghc-learning-progress','foundation-resource-progress','foundation-module-search']){
+ assert.equal([...localMarkup.matchAll(/\sid="([^"]+)"/g)].filter(m=>m[1]===id).length,1,'Unique owned control/anchor ID '+id);
+}
+assert.ok(bookmarkSource.includes('target.focus();else select.focus();'),'Restore focus after removing a bookmark');
+assert.ok(bookmarkSource.includes('persist();render();select.focus();'),'Restore focus when clearing selected resource');
+const accessibilityStyles=readFileSync('src/styles/landing-layout.css','utf8');
+assert.ok(accessibilityStyles.includes('@media (forced-colors: active)')&&accessibilityStyles.includes('outline:3px solid Highlight'),'Forced-colors focus treatment');
+assert.ok(accessibilityStyles.includes('@media (prefers-reduced-motion: reduce)'),'Motion preference treatment');
+console.log('P5.1 targeted accessibility regression checks passed; actual assistive technology and visual tests remain manual.');
