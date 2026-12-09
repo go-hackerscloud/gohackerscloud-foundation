@@ -1,3 +1,4 @@
+import {foundationStudyWeeks,foundationCoreJourney} from '../src/data/foundation-study-cards.mjs';
 import {foundationSidebar,sidebarLinks} from '../src/data/foundation-sidebar.mjs';
 import assert from 'node:assert/strict';
 import {existsSync,readFileSync,readdirSync} from 'node:fs';
@@ -466,6 +467,45 @@ const challenge=built('/7-day-challenge/');
 assert.ok(challenge.includes('ghc-challenge-rail')&&
   challenge.includes('data-save-progress')&&challenge.includes('data-clear-progress'),
   'Previous challenge sidebar and privacy settings must remain intact');
+
+
+// P2.3: retain all published study activities and their real destinations.
+const countExact=(markup,name)=>[...markup.matchAll(/class="([^"]*)"/g)].filter(([,value])=>value.split(/\s+/).includes(name)).length;
+assert.deepEqual(foundationStudyWeeks.map(week=>week.week),Array.from({length:12},(_,i)=>i+1),'Keep 12 ordered study weeks');
+assert.deepEqual(foundationStudyWeeks.flatMap(week=>week.modules),foundationModules.map(module=>module.id),'Study weeks cover every module in order');
+assert.deepEqual(foundationCoreJourney.map(item=>item.id),['00','01','02','03','04','05','06'],'Keep all seven Core IT guides');
+const planCards=built('/study-plan/');
+const coreCards=built('/core-it-devops/');
+assert.equal(countExact(planCards,'ghc-study-card'),12);
+assert.equal(countExact(coreCards,'ghc-study-card'),7);
+for(const week of foundationStudyWeeks){
+ assert.ok(week.title&&week.evidence,'Study week must retain focus and practice');
+ for(const id of week.modules){
+   const module=foundationModules.find(item=>item.id===id);
+   assert.ok(planCards.includes('href="'+module.link+'"'),'Missing weekly lesson link '+id);
+   built(module.link);
+ }
+}
+for(const item of foundationCoreJourney){
+ assert.ok(item.reason&&item.evidence,'Core guide retains rationale and evidence');
+ assert.ok(coreCards.includes('href="'+item.href+'"'),'Missing Core guide '+item.id);
+ built(item.href);
+}
+for(const [route,,stage,expected] of newStageRoutes){
+ const markup=built(route);
+ assert.equal(countExact(markup,'ghc-stage-outcome'),expected,'Each stage card retains a learning outcome: '+route);
+ assert.equal(countExact(markup,'ghc-stage-facts'),1,'One stage resource summary');
+}
+for(const route of ['/start-here/','/paths/students/','/paths/professionals/','/study-plan/']){
+ assert.equal(countExact(built(route),'ghc-guided-step'),3,'Three enhanced guidance cards: '+route);
+}
+for(const route of ['/learning-hub/career-paths/','/learning-hub/certification-paths/','/learning-hub/interview-paths/']){
+ const markup=built(route);
+ assert.equal(countExact(markup,'ghc-role-number'),9,'Nine role cards: '+route);
+ assert.equal(countExact(markup,'ghc-role-primary'),9,'One primary link per role: '+route);
+ assert.equal(countExact(markup,'ghc-route-card'),9);
+ assert.ok(markup.includes('data-has-sidebar'),'Retain directory sidebar: '+route);
+}
 
 console.log('Academy-style Foundation layout QA passed: one splash homepage and 16 sidebar-marked original Explore pages with four additional stage guides, '+ 
  '3 lesson + 4 pathway + 3 portfolio cards, 5 learning-stage + 6 site cards, '+ 
