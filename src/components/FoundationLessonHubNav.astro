@@ -1,23 +1,41 @@
 ---
 import {foundationModules,foundationGroups} from '../data/foundation-modules.mjs';
+const cards = [
+  {number:'01',label:'MODULE EXPLORER',title:'Browse all '+foundationModules.length+' free modules',description:'Search by topic and filter across the three learning stages.',details:'Search · Filter · Learn',href:'#foundation-modules',action:'Open module explorer',arrow:'↓',icon:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z'},
+  {number:'02',label:'FULL SYLLABUS',title:'Find a specific lesson',description:'Expand a module to see its current published lessons and materials.',details:'Modules · Lessons · Resources',href:'#lesson-directory',action:'Browse every lesson',arrow:'↓',icon:'M8 5h13 M8 12h13 M8 19h13 M3 5h1 M3 12h1 M3 19h1'},
+  {number:'03',label:'GUIDED START',title:'New to IT or cybersecurity?',description:'Follow the beginner learning path before selecting a specialty.',details:'Beginner · Guided · Free',href:'/start-here/',action:'Start here',arrow:'→',icon:'M2 9l10-5 10 5-10 5z M6 11v6l6 3 6-3v-6 M22 9v8'},
+];
 ---
+<section class="ghc-curriculum-hero" aria-label="Foundation curriculum introduction">
+  <div>
+    <span class="ghc-curriculum-kicker">GOHACKERSCLOUD FOUNDATION · OPEN LEARNING</span>
+    <h2>Build your technical foundation.</h2>
+    <p>Choose the learning stage that matches your knowledge, explore a subject and open a published lesson. Learn for free, at your own pace.</p>
+    <div class="ghc-curriculum-actions">
+      <a href="#foundation-modules">Explore modules <span aria-hidden="true">↓</span></a>
+      <a href="/start-here/">Follow the beginner path <span aria-hidden="true">→</span></a>
+    </div>
+  </div>
+  <dl class="ghc-curriculum-facts">
+    <div><dt>Free modules</dt><dd>{foundationModules.length}</dd></div>
+    <div><dt>Learning stages</dt><dd>{foundationGroups.length}</dd></div>
+    <div><dt>Access</dt><dd>Free</dd></div>
+  </dl>
+</section>
 <section class="ghc-lessons-hub" aria-labelledby="ghc-lessons-hub-heading">
   <span class="ghc-lessons-kicker">FOUNDATION · FREE LEARNING LIBRARY</span>
   <h2 id="ghc-lessons-hub-heading">Choose how you want to learn</h2>
-  <p>Use the searchable module cards to choose a subject, or open the full lesson-by-lesson syllabus when you need a specific lesson. The sidebar stays compact so you can focus on the material.</p>
+  <p>Use the searchable module cards to choose a subject, or open the full lesson-by-lesson syllabus when you need a specific lesson. Use the sidebar whenever you want to switch to another learning resource.</p>
   <nav class="ghc-lessons-hub-grid" aria-label="Foundation lesson discovery options">
-    <a href="#foundation-modules" class="ghc-lessons-hub-card">
-      <span>01 · MODULE EXPLORER</span><strong>Browse all {foundationModules.length} free modules</strong>
-      <p>Search by topic and filter across the three learning stages.</p><b>Open module explorer <span aria-hidden="true">↓</span></b>
-    </a>
-    <a href="#lesson-directory" class="ghc-lessons-hub-card">
-      <span>02 · FULL SYLLABUS</span><strong>Find a specific lesson</strong>
-      <p>Expand a module to see its current published lessons and materials.</p><b>Browse every lesson <span aria-hidden="true">↓</span></b>
-    </a>
-    <a href="/start-here/" class="ghc-lessons-hub-card">
-      <span>03 · GUIDED START</span><strong>New to IT or cybersecurity?</strong>
-      <p>Follow the beginner learning path before selecting a specialty.</p><b>Start here <span aria-hidden="true">→</span></b>
-    </a>
+    {cards.map(card=>(
+      <a href={card.href} class="ghc-lessons-hub-card">
+        <span class="ghc-lessons-card-top"><span class="ghc-lessons-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d={card.icon}/></svg></span><span>{card.number} · {card.label}</span></span>
+        <strong>{card.title}</strong>
+        <p>{card.description}</p>
+        <span class="ghc-lessons-details">{card.details}</span>
+        <b>{card.action} <span aria-hidden="true">{card.arrow}</span></b>
+      </a>
+    ))}
   </nav>
   <div class="ghc-lessons-stages">
     <strong>Three connected learning stages</strong>
@@ -26,20 +44,37 @@ import {foundationModules,foundationGroups} from '../data/foundation-modules.mjs
   </div>
 </section>
 <style>
-.ghc-lessons-hub{margin:1.1rem 0 2rem;min-width:0}
+.ghc-curriculum-hero{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);align-items:center;gap:1.3rem;padding:clamp(1.2rem,2.5vw,2rem);margin:1rem 0 1.7rem;border:1px solid #294961;border-radius:17px;background:radial-gradient(circle at 95% 0%,#16495f,transparent 60%),#0b2037;color:#f6fbff}
+.ghc-curriculum-kicker{font-size:.68rem;font-weight:800;letter-spacing:.09em;color:#91e4ef}
+.ghc-curriculum-hero h2{color:#fff;font-size:clamp(1.5rem,2.5vw,2.2rem);line-height:1.18;margin:.5rem 0 .75rem!important;letter-spacing:-.035em}
+.ghc-curriculum-hero p{color:#c9deeb;font-size:.88rem;line-height:1.65;margin:0!important}
+.ghc-curriculum-actions{display:flex;flex-wrap:wrap;gap:.5rem;margin:1rem 0 0!important}
+.ghc-curriculum-actions a{display:inline-flex;align-items:center;gap:.5rem;min-height:44px;padding:.55rem .8rem;border:1px solid #60839b;border-radius:8px;font-weight:750;font-size:.8rem;color:#fff;text-decoration:none!important}
+.ghc-curriculum-actions a:first-child{background:#82e1f0;border-color:#82e1f0;color:#08263b}
+.ghc-curriculum-actions a:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.ghc-curriculum-facts{display:grid;gap:.45rem;margin:0!important}
+.ghc-curriculum-facts div{display:flex;align-items:center;justify-content:space-between;gap:.65rem;padding:.65rem .8rem;border:1px solid #416078;background:#173b52;border-radius:9px}
+.ghc-curriculum-facts dt{font-size:.78rem;color:#d9e9f3}
+.ghc-curriculum-facts dd{margin:0!important;color:#9cebf5;font-size:1.3rem;font-weight:800;font-variant-numeric:tabular-nums}
+.ghc-lessons-hub{margin:1.1rem 0 2rem;min-width:0;container-type:inline-size}
 .ghc-lessons-kicker{font-size:.7rem;letter-spacing:.08em;font-weight:850;color:var(--sl-color-accent-high)}
 .ghc-lessons-hub h2{font-size:clamp(1.4rem,2.3vw,1.85rem)!important;margin:.45rem 0 .6rem!important;line-height:1.25}
 .ghc-lessons-hub>p{font-size:.89rem;line-height:1.65;color:var(--sl-color-gray-2);max-width:80ch}
 .ghc-lessons-hub-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.8rem;margin:1.1rem 0}
 .ghc-lessons-hub-card{display:flex;flex-direction:column;gap:.65rem;min-width:0;border-radius:13px;border:1px solid var(--sl-color-gray-5);background:var(--sl-color-bg-nav);padding:1rem;text-decoration:none!important;color:var(--sl-color-text)!important}
 .ghc-lessons-hub-card:hover{border-color:var(--sl-color-accent)}
-.ghc-lessons-hub-card>span{font-size:.67rem;font-weight:850;letter-spacing:.06em;color:var(--sl-color-accent-high)}
+.ghc-lessons-card-top{display:flex;align-items:center;gap:.6rem;font-size:.65rem;font-weight:850;letter-spacing:.045em;color:var(--sl-color-accent-high)}
+.ghc-lessons-icon{width:40px;height:40px;flex:none;display:grid;place-items:center;border-radius:10px;background:var(--sl-color-accent-low);color:var(--sl-color-accent-high)}
+.ghc-lessons-icon svg{width:23px;height:23px}
+.ghc-lessons-details{font-size:.72rem;color:var(--sl-color-gray-2);border-top:1px solid var(--sl-color-gray-5);padding-top:.6rem}
 .ghc-lessons-hub-card strong{font-size:1rem;line-height:1.35}
 .ghc-lessons-hub-card p{font-size:.8rem;line-height:1.6;color:var(--sl-color-gray-2);margin:0!important;flex:1}
-.ghc-lessons-hub-card b{font-size:.8rem;color:var(--sl-color-accent-high)}
+.ghc-lessons-hub-card b{display:flex;justify-content:space-between;align-items:center;gap:.4rem;min-height:44px;padding:.55rem .7rem;border-radius:7px;background:var(--sl-color-accent-low);font-size:.8rem;color:var(--sl-color-accent-high)}
 .ghc-lessons-stages{padding:.9rem 1rem;border:1px solid var(--sl-color-gray-5);border-radius:11px}
 .ghc-lessons-stages strong{font-size:.83rem}
 .ghc-lessons-stages p{margin:.3rem 0 0!important;font-size:.77rem;line-height:1.6;color:var(--sl-color-gray-2)}
 .ghc-lessons-hub a:focus-visible{outline:3px solid var(--sl-color-accent);outline-offset:3px}
-@media(max-width:54rem){.ghc-lessons-hub-grid{grid-template-columns:1fr}}
+@container(max-width:46rem){.ghc-lessons-hub-grid{grid-template-columns:1fr}}
+@media(max-width:54rem){.ghc-lessons-hub-grid,.ghc-curriculum-hero{grid-template-columns:1fr}}
+@media(max-width:34rem){.ghc-curriculum-actions a{width:100%;justify-content:center}}
 </style>

@@ -27,6 +27,26 @@ const homepage = check('/');
 const curriculum = check('/curriculum/');
 assert.match(homepage, /foundation-hero/);
 assert.match(curriculum, /data-foundation-explorer/);
+// P2.1: validate premium presentation without changing existing navigation gates.
+const countClass=(html,name)=>[...html.matchAll(/class="([^"]*)"/g)].filter(([,value])=>value.split(/\s+/).includes(name)).length;
+assert.equal(countClass(curriculum,'ghc-curriculum-hero'),1,'Exactly one curriculum hero');
+assert.equal(countClass(curriculum,'ghc-lessons-hub-card'),3,'Keep all three entry cards');
+assert.equal(countClass(curriculum,'ghc-lessons-icon'),3,'Three accessible decorative entry icons');
+assert.equal(countClass(curriculum,'foundation-module-card'),16,'Keep all module cards');
+assert.equal(countClass(curriculum,'foundation-module-icon'),16,'Each curriculum module must have an icon');
+assert.equal(countClass(curriculum,'foundation-module-meta'),16,'Each curriculum module must describe its free self-paced access');
+assert.equal(countClass(homepage,'foundation-module-icon'),0,'Homepage featured cards remain unchanged');
+assert.equal((curriculum.match(/<h1(?:\s|>)/g)||[]).length,1,'One semantic page title');
+assert.match(curriculum, /<html\b[^>]*\bdata-has-sidebar\b/,'Curriculum sidebar remains');
+for(const id of ['foundation-modules','lesson-directory']){
+  assert.ok(curriculum.includes('id="'+id+'"')&&curriculum.includes('href="#'+id+'"'),'Stable jump anchor: '+id);
+}
+for(const category of ['all',...foundationGroups.map(group=>group.id)]){
+  assert.ok(curriculum.includes('data-module-filter="'+category+'"'),'Preserve filter: '+category);
+}
+assert.ok(curriculum.includes('data-module-search')&&curriculum.includes('data-module-empty'),'Search and empty state retained');
+assert.equal((curriculum.match(/data-module-card(?:\s|=|>)/g)||[]).length,16,'All sixteen searchable module cards');
+
 for (const module of foundationModules) {
   assert.ok(curriculum.includes(module.link), `Missing curriculum card: ${module.id}`);
 }
