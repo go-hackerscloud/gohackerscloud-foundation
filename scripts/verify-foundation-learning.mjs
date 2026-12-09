@@ -60,8 +60,16 @@ const countMarkdown = (dir) => readdirSync(dir, {withFileTypes:true})
 const sourceLessonCount = countMarkdown(contentRoot);
 const directoryLinks = [...curriculum.matchAll(/class="foundation-directory-link[^"]*"\s+href="([^"]+)"/g)]
   .map(match => match[1].replaceAll('&amp;', '&'));
-const moduleDetails = (curriculum.match(/data-foundation-directory-module/g) || []).length;
-assert.equal(moduleDetails, 16, 'Full lesson directory must contain all 16 modules');
+// Count actual syllabus details elements, not references inside client scripts.
+const syllabusModules = [...curriculum.matchAll(/<details\b[^>]*>/g)]
+  .map(match => match[0])
+  .filter(tag => /\sdata-foundation-directory-module(?:\s|=|>)/.test(tag));
+assert.equal(syllabusModules.length, 16, 'Full lesson directory must contain all 16 modules');
+assert.deepEqual(
+  syllabusModules.map(tag => tag.match(/\sid="([^"]+)"/)?.[1]).sort(),
+  foundationModules.map(module => 'module-' + module.id).sort(),
+  'Syllabus must contain each canonical module ID exactly once'
+);
 assert.equal(directoryLinks.length, sourceLessonCount, 'Lesson directory must include every published Foundation lesson');
 assert.equal(new Set(directoryLinks).size, sourceLessonCount, 'Lesson directory has duplicate URLs');
 for (const href of directoryLinks) check(href);
