@@ -325,4 +325,15 @@ import { foundationChallengeDays } from '../data/foundation-challenge.mjs';
 .challenge-next>div{display:flex;flex-wrap:wrap;gap:.7rem 1.2rem;font-size:.81rem}
 .challenge-day summary:focus-visible,.ghc-challenge a:focus-visible,.ghc-challenge button:focus-visible,.challenge-save input:focus-visible{outline:3px solid var(--sl-color-accent);outline-offset:3px}
 @media(max-width:720px){.challenge-options{grid-template-columns:1fr}.challenge-day-content{padding:1rem}.challenge-day summary{padding:.86rem}.challenge-day-status{font-size:.67rem}}
+/* P2.3 visual treatment only: preserve quiz markup and progress logic. */
+.challenge-intro{padding:1.25rem;border-radius:16px;background:radial-gradient(circle at 95% 0%,#16495f,transparent 60%),#0b2037;color:#fff}
+.challenge-intro .challenge-kicker{color:#91e4ef}
+.challenge-intro h2{color:#fff}
+.challenge-intro p{color:#c9deeb}
+.challenge-day{border-radius:15px}
+.challenge-day-number{padding:.35rem .5rem;border-radius:7px;background:var(--sl-color-accent-low)}
+.challenge-day summary{min-height:56px}
+.challenge-day-title{min-width:0}
+.challenge-day-status{white-space:normal;overflow-wrap:anywhere}
+@media(max-width:420px){.challenge-day summary{flex-wrap:wrap}.challenge-day-title{flex-basis:65%}.challenge-day-status{margin-left:.2rem}}
 </style>
