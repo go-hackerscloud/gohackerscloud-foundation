@@ -39,7 +39,18 @@ assert.ok(studioHtml.includes('ghc-explore-width-marker'));
 assert.equal((studioHtml.match(/<h1(?:\s|>)/g)||[]).length,1);
 assert.ok(built('/').includes('href="/studio/"'));
 assert.ok(studioHtml.includes('Illustrative evidence') && studioHtml.includes('Live lab status:'));
-assert.equal((studioHtml.match(/<details\b/g)||[]).length,3);
+// Count only the three preview disclosures, not Starlight sidebar groups.
+const studioAnswers=[ 
+  'Approve the build because the scan completed',
+  'Verify affected versions and publisher fixes',
+  'Ignore the finding because the application starts',
+];
+assert.equal((studioSource.match(/<details\b/g)||[]).length,3);
+for(const answer of studioAnswers){
+  const summaries=[...studioHtml.matchAll(/<summary\b[^>]*>([\s\S]*?)<\/summary>/g)];
+  assert.equal(summaries.filter(([,body])=>body.replace(/<[^>]*>/g,'').trim()===answer).length,1,
+    'Expected exactly one rendered Studio answer: '+answer);
+}
 assert.ok(!/<(?:script|iframe|form|input|button)\b/i.test(studioSource),
   'Studio preview must remain a native disclosure-only guide');
 assert.ok(!/\b(?:fetch|WebSocket|XMLHttpRequest|sendBeacon)\s*\(/.test(studioSource),
