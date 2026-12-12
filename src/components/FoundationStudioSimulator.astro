@@ -1,28 +1,29 @@
 ---
-import { missions } from '../data/foundation-studio-missions.mjs';
+import { missions, tracks } from '../data/foundation-studio-missions.mjs';
 const first=missions[0];
 ---
 <ghc-studio-simulator class="sim">
-<header class="sim-head"><div><span class="eyebrow">GHC STUDIO / DEVSECOPS MISSIONS</span><h2>DevSecOps mission control</h2><p data-meta>LAB-108 · {first.difficulty} · {first.minutes} min · Fictional data</p></div><div class="sim-actions"><button type="button" data-action="expand" aria-pressed="false">Focus mode</button><button type="button" data-action="reset">Reset mission</button></div></header>
+<header class="sim-head"><div><span class="eyebrow">GHC STUDIO / SECURITY MISSIONS</span><h2>Security mission control</h2><p data-meta>DevSecOps · {first.difficulty} · {first.minutes} min · Fictional data</p></div><div class="sim-actions"><button type="button" data-action="expand" aria-pressed="false">Focus mode</button><button type="button" data-action="reset">Reset mission</button></div></header>
 <p class="notice">Browser simulation only. No shell, runtime connection, live scan or account. Progress is session-only and resets when you reload or leave this page.</p>
 <section class="sim-dashboard" aria-label="Studio learning dashboard">
-<h3>My Studio learning</h3><div class="sim-metrics"><div><small>Missions assessed</small><strong data-total-missions>0 / 5</strong></div><div><small>Objectives</small><strong data-total-objectives>0 / 15</strong></div><div><small>Correct answers</small><strong data-total-score>0 / 5</strong></div></div>
-<p data-achievement>Achievement: Not yet earned</p><p data-recommendation>Recommended: Dependency security</p>
+<h3>My Studio learning</h3><div class="sim-metrics"><div><small>Missions assessed</small><strong data-total-missions>0 / {missions.length}</strong></div><div><small>Objectives</small><strong data-total-objectives>0 / {missions.length*3}</strong></div><div><small>Correct answers</small><strong data-total-score>0 / {missions.length}</strong></div></div>
+<div class="sim-metrics">{tracks.map(t=><div><small>{t.title}</small><strong data-track-result={t.id}>0 / {missions.filter(m=>m.track===t.id).length}</strong><small data-track-achievement={t.id}>Not yet earned</small></div>)}</div><p data-achievement>Achievement: Not yet earned</p><p data-recommendation>Recommended: Dependency security</p>
 <div class="sim-actions"><button type="button" data-action="next">Continue recommended mission</button><button type="button" data-action="clear">Clear all progress</button><button type="button" data-action="export">Download learning summary</button></div>
 <p data-privacy role="status">Progress is kept only in page memory. A downloaded summary is not a certificate or verified credential.</p>
 <details><summary>Mission results</summary><ul>{missions.map(m=><li data-result={m.id}>{m.title}: Not assessed</li>)}</ul></details>
 </section>
 <div class="sim-grid">
-<aside class="sim-panel"><h3>Challenge catalogue</h3>{missions.map((m,i)=><button type="button" data-mission={m.id} aria-pressed={i===0}>{String(i+1).padStart(2,'0')} · {m.title} · {m.difficulty}</button>)}<h3>Evidence explorer</h3>{first.files.map((f,i)=><button type="button" data-file={i} aria-pressed={i===0}>{f[0]}</button>)}</aside>
+<aside class="sim-panel"><h3>Challenge catalogue</h3><div class="sim-actions" aria-label="Filter challenge catalogue"><button type="button" data-track="all" aria-pressed="true">All</button>{tracks.map(t=><button type="button" data-track={t.id} aria-pressed="false">{t.title}</button>)}</div>{missions.map((m,i)=><button type="button" data-mission={m.id} aria-pressed={i===0}>{String(i+1).padStart(2,'0')} · {m.title} · {m.difficulty}</button>)}<h3>Evidence explorer</h3>{first.files.map((f,i)=><button type="button" data-file={i} aria-pressed={i===0}>{f[0]}</button>)}</aside>
 <section class="sim-panel"><h3 data-file-title>{first.files[0][0]}</h3><pre class="editor" data-editor>{first.files[0][1]}</pre><h3>Simulated terminal</h3><p class="hint">Select a preset action; no arbitrary command input.</p><pre class="terminal" data-log aria-live="polite">ghc-demo $ Ready — choose an action.</pre><div class="sim-actions">{first.steps.map((s,i)=><button type="button" data-step-action={i}>{s[0]}</button>)}</div><button type="button" data-action="hint">Show hint</button><p data-hint aria-live="polite"></p></section>
-<aside class="sim-panel"><h3>Mission progress</h3><progress value="0" max="3" aria-label="Simulation progress"></progress><p data-progress>0 / 3 objectives</p><ol>{first.steps.map((s,i)=><li data-step={i}>{s[0]}</li>)}</ol><h3>Assessment feedback</h3><p data-feedback role="status">Complete the three objectives to unlock the knowledge checkpoint.</p><p data-question>{first.question}</p>{first.options.map((o,i)=><button type="button" data-answer={i} disabled>{o}</button>)}<p data-score>Score: 0 / 1</p><p data-summary aria-live="polite">Catalogue: 0 / 5 assessed</p><p class="hint">Completion is a learning checkpoint, never release approval.</p></aside>
+<aside class="sim-panel"><h3>Mission progress</h3><progress value="0" max="3" aria-label="Simulation progress"></progress><p data-progress>0 / 3 objectives</p><ol>{first.steps.map((s,i)=><li data-step={i}>{s[0]}</li>)}</ol><h3>Assessment feedback</h3><p data-feedback role="status">Complete the three objectives to unlock the knowledge checkpoint.</p><p data-question>{first.question}</p>{first.options.map((o,i)=><button type="button" data-answer={i} disabled>{o}</button>)}<p data-score>Score: 0 / 1</p><p data-summary aria-live="polite">Catalogue: 0 / {missions.length} assessed</p><p class="hint">Completion is a learning checkpoint, never release approval.</p></aside>
 </div>
 </ghc-studio-simulator>
 <script>
-import {missions,initialProgress,advance,assessAnswer,score} from '../data/foundation-studio-missions.mjs';
+import {missions,tracks,initialProgress,advance,assessAnswer,score} from '../data/foundation-studio-missions.mjs';
 import {summarize,completionText} from '../data/foundation-studio-learning.mjs';
 class GhcStudioSimulator extends HTMLElement {
  private selected=0;
+ private filter='all';
  private file=0;
  private states=initialProgress();
  private feedback='';
@@ -36,7 +37,12 @@ class GhcStudioSimulator extends HTMLElement {
    if(!btn||!this.contains(btn))return;
    const m=missions[this.selected];
    const state=this.states[m.id];
-   if(btn.dataset.mission!==undefined){
+   if(btn.dataset.track!==undefined){
+    const filter=btn.dataset.track;
+    if(filter!=='all'&&!tracks.some(t=>t.id===filter))return;
+    this.filter=filter;
+    if(filter!=='all'&&m.track!==filter){this.selected=missions.findIndex(x=>x.track===filter);this.file=0;this.hint=false;this.feedback='';}
+   }else if(btn.dataset.mission!==undefined){
     const idx=missions.findIndex(x=>x.id===btn.dataset.mission);
     if(idx<0)return;
     this.selected=idx;this.file=0;this.hint=false;this.feedback='';
@@ -55,12 +61,12 @@ class GhcStudioSimulator extends HTMLElement {
     this.states[m.id]={stage:0,answer:null};this.file=0;this.hint=false;this.feedback='';
    }else if(btn.dataset.action==='clear'){
     if(!window.confirm('Clear all Studio mission progress in this session?'))return;
-    this.states=initialProgress();this.selected=0;this.file=0;this.hint=false;this.feedback='';
+    this.states=initialProgress();this.filter='all';this.selected=0;this.file=0;this.hint=false;this.feedback='';
     this.put('[data-privacy]','All Studio session progress cleared.');
    }else if(btn.dataset.action==='next'){
     const id=summarize(this.states).next;
     if(id===null)return;
-    this.selected=missions.findIndex(x=>x.id===id);this.file=0;this.hint=false;this.feedback='';
+    this.selected=missions.findIndex(x=>x.id===id);this.filter='all';this.file=0;this.hint=false;this.feedback='';
    }else if(btn.dataset.action==='export'){
     const url=URL.createObjectURL(new Blob([completionText(this.states)],{type:'text/plain;charset=utf-8'}));
     const a=document.createElement('a');a.href=url;a.download='ghc-studio-learning-summary.txt';a.click();URL.revokeObjectURL(url);return;
@@ -78,6 +84,10 @@ class GhcStudioSimulator extends HTMLElement {
  private put(selector:string,value:string){const node=this.querySelector(selector);if(node)node.textContent=value;}
  private render(){
   const summary=summarize(this.states);
+  for(const t of summary.tracks){
+   this.put('[data-track-result="'+t.id+'"]',t.assessed+' / '+t.total);
+   this.put('[data-track-achievement="'+t.id+'"]',t.achievement||'Not yet earned');
+  }
   this.put('[data-total-missions]',summary.assessed+' / '+summary.total);
   this.put('[data-total-objectives]',summary.objectives+' / '+summary.total*3);
   this.put('[data-total-score]',summary.correct+' / '+summary.total);
@@ -86,7 +96,7 @@ class GhcStudioSimulator extends HTMLElement {
   const next=this.querySelector<HTMLButtonElement>('[data-action="next"]');if(next)next.disabled=summary.next===null;
   this.querySelectorAll('[data-result]').forEach((node,i)=>{const r=summary.rows[i];node.textContent=r.title+': '+r.objectives+'/3 objectives; '+(r.assessed?(r.correct?'Correct':'Review needed'):'Not assessed');});
   const m=missions[this.selected],s=this.states[m.id];
-  this.put('[data-meta]','LAB-108 · '+m.difficulty+' · '+m.minutes+' min · Fictional data');
+  this.put('[data-meta]',(tracks.find(t=>t.id===m.track)?.title||'Security')+' · '+m.difficulty+' · '+m.minutes+' min · Fictional data');
   this.put('[data-file-title]',m.files[this.file][0]);this.put('[data-editor]',m.files[this.file][1]);
   this.put('[data-log]',s.stage?'ghc-demo $ '+m.steps[s.stage-1][0]+'\n'+m.steps[s.stage-1][1]:'ghc-demo $ Ready — choose an action.');
   this.put('[data-hint]',this.hint?m.hint:'');
@@ -96,7 +106,8 @@ class GhcStudioSimulator extends HTMLElement {
   this.put('[data-summary]','Catalogue: '+missions.filter(x=>this.states[x.id].answer!==null).length+' / '+missions.length+' assessed');
   this.put('[data-progress]',s.stage+' / 3 objectives');
   const p=this.querySelector('progress');if(p)p.value=s.stage;
-  this.querySelectorAll<HTMLButtonElement>('[data-mission]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mission===m.id)));
+  this.querySelectorAll<HTMLButtonElement>('[data-track]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.track===this.filter)));
+  this.querySelectorAll<HTMLButtonElement>('[data-mission]').forEach(b=>{b.setAttribute('aria-pressed',String(b.dataset.mission===m.id));b.hidden=this.filter!=='all'&&missions.find(x=>x.id===b.dataset.mission)?.track!==this.filter;});
   this.querySelectorAll<HTMLButtonElement>('[data-file]').forEach((b,i)=>{b.textContent=m.files[i][0];b.setAttribute('aria-pressed',String(i===this.file));});
   this.querySelectorAll<HTMLButtonElement>('[data-step-action]').forEach((b,i)=>{b.textContent=m.steps[i][0];});
   this.querySelectorAll('[data-step]').forEach((node,i)=>{node.textContent=m.steps[i][0];node.classList.toggle('complete',i<s.stage);});
@@ -121,4 +132,5 @@ if(!customElements.get('ghc-studio-simulator'))customElements.define('ghc-studio
 @media(max-width:40rem){.sim-grid{grid-template-columns:minmax(0,1fr)}}
 .sim-panel [data-mission],.sim-panel [data-answer]{display:block;width:100%;text-align:start;margin-block:.4rem;overflow-wrap:anywhere}.sim button:disabled{opacity:.65;cursor:not-allowed}
 .sim-dashboard{border:1px solid var(--sl-color-gray-5);border-radius:.75rem;padding:1rem;margin-block:1rem}.sim-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem}.sim-metrics>div{border:1px solid var(--sl-color-gray-5);border-radius:.5rem;padding:.75rem;min-width:0}.sim-metrics strong{display:block;font-size:1.3rem}.sim-dashboard summary{cursor:pointer}.sim-dashboard summary:focus-visible{outline:2px solid var(--sl-color-accent-high)}@media(max-width:40rem){.sim-metrics{grid-template-columns:1fr}}
+.sim-panel [data-mission][hidden]{display:none}
 </style>
