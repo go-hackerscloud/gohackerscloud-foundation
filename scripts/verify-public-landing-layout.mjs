@@ -64,8 +64,37 @@ assert.ok(sidebarLinks().includes('/studio/'));
 assert.ok(!/\b(?:fetch|WebSocket|XMLHttpRequest|sendBeacon|eval|Function)\s*\(/.test(simulatorSource));
 assert.ok(!/\b(?:localStorage|sessionStorage|indexedDB|innerHTML)\b/.test(simulatorSource));
 assert.ok(!/<(?:iframe|form|input)\b/i.test(simulatorSource));
-assert.ok(simulatorSource.includes("const order = ['scan','review','rescan']") &&
-  simulatorSource.includes('next !== this.stage') && simulatorSource.includes('node.textContent=value'));
+const missionSource=read('src/data/foundation-studio-missions.mjs');
+assert.ok(simulatorSource.includes('advance(state,') && simulatorSource.includes('assessAnswer(state,') &&
+  simulatorSource.includes('node.textContent=value'));
+assert.ok(!/\b(?:fetch|WebSocket|XMLHttpRequest|sendBeacon|eval|Function)\s*\(/.test(missionSource));
+const {missions,initialProgress,advance,assessAnswer,score}=await import('../src/data/foundation-studio-missions.mjs');
+assert.deepEqual(missions.map(m=>m.id),['dependency','container','pipeline','secrets','sbom']);
+const progress=initialProgress();
+for(const m of missions){
+  assert.equal(m.files.length,3);
+  assert.equal(m.steps.length,3);
+  assert.equal(m.options.length,3);
+  assert.ok(m.hint&&m.explanation&&Number.isInteger(m.correct)&&m.correct>=0&&m.correct<3);
+  const start=progress[m.id];
+  assert.equal(advance(start,1),start,'Cannot skip objectives');
+  assert.equal(assessAnswer(start,m.correct),start,'Cannot answer early');
+  assert.equal(advance(start,-1),start);
+  assert.equal(advance(start,0.5),start);
+  let state=start;
+  for(let i=0;i<3;i++)state=advance(state,i);
+  assert.equal(state.stage,3);
+  assert.equal(advance(state,3),state);
+  assert.equal(assessAnswer(state,3),state);
+  assert.equal(score(m,assessAnswer(state,(m.correct+1)%3)),0);
+  const answered=assessAnswer(state,m.correct);
+  assert.equal(score(m,answered),1);
+  assert.equal(assessAnswer(answered,(m.correct+1)%3),answered);
+  assert.equal(progress[m.id].stage,0,'Progress transition must not mutate original');
+  assert.ok(studioHtml.includes('data-mission="'+m.id+'"'));
+}
+progress.dependency=advance(progress.dependency,0);
+assert.equal(progress.container.stage,0,'Challenge progress must remain independent');
 assert.ok(simulatorSource.includes('@media(max-width:40rem)'));
 
 // Every Explore sidebar destination must use the Academy-aligned canvas.
