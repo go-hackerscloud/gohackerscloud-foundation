@@ -38,24 +38,12 @@ assert.ok(/<html\b[^>]*\bdata-has-sidebar\b/.test(studioHtml),
 assert.ok(studioHtml.includes('ghc-explore-width-marker'));
 assert.equal((studioHtml.match(/<h1(?:\s|>)/g)||[]).length,1);
 assert.ok(built('/').includes('href="/studio/"'));
-assert.ok(studioHtml.includes('Illustrative evidence') && studioHtml.includes('Live lab status:'));
-// Count only the three preview disclosures, not Starlight sidebar groups.
-const studioAnswers=[ 
-  'Approve the build because the scan completed',
-  'Verify affected versions and publisher fixes',
-  'Ignore the finding because the application starts',
-];
-assert.equal((studioSource.match(/<details\b/g)||[]).length,3);
-for(const answer of studioAnswers){
-  const summaries=[...studioHtml.matchAll(/<summary\b[^>]*>([\s\S]*?)<\/summary>/g)];
-  assert.equal(summaries.filter(([,body])=>body.replace(/<[^>]*>/g,'').trim()===answer).length,1,
-    'Expected exactly one rendered Studio answer: '+answer);
-}
-assert.ok(!/<(?:script|iframe|form|input|button)\b/i.test(studioSource),
-  'Studio preview must remain a native disclosure-only guide');
-assert.ok(!/\b(?:fetch|WebSocket|XMLHttpRequest|sendBeacon)\s*\(/.test(studioSource),
-  'Studio preview must not contact runtime services');
-
+assert.match(studioSource,/^title: GHC Studio$/m);
+assert.ok(studioHtml.includes('Complete GHC Studio simulation catalogue'));
+assert.ok(studioHtml.includes('Simulation only. Fictional evidence'));
+assert.ok(!studioSource.includes('studio-preview'),'Remove duplicate legacy preview');
+assert.ok(!/<(?:script|iframe|form|input|button)\b/i.test(studioSource));
+assert.ok(!/\b(?:fetch|WebSocket|XMLHttpRequest|sendBeacon)\s*\(/.test(studioSource));
 // PR65: simulator is a bounded in-memory state machine; retain static preview checks.
 const simulatorSource=read('src/components/FoundationStudioSimulator.astro');
 assert.ok(studioSource.includes('<FoundationStudioSimulator />'));
@@ -63,7 +51,17 @@ assert.ok(studioHtml.includes('ghc-studio-simulator') && studioHtml.includes('Si
 assert.ok(sidebarLinks().includes('/studio/'));
 assert.ok(!/\b(?:fetch|WebSocket|XMLHttpRequest|sendBeacon|eval|Function)\s*\(/.test(simulatorSource));
 assert.ok(!/\b(?:localStorage|sessionStorage|indexedDB|innerHTML)\b/.test(simulatorSource));
-assert.ok(!/<(?:iframe|form|input)\b/i.test(simulatorSource));
+assert.ok(!/<(?:iframe|form)\b/i.test(simulatorSource));
+const studioInputs=[...simulatorSource.matchAll(/<input\b[^>]*>/g)].map(m=>m[0]);
+assert.equal(studioInputs.length,1);
+assert.ok(studioInputs[0].includes('type="search"')&&studioInputs[0].includes('data-search'));
+for(const marker of ['data-home-view','data-catalogue-view','data-learning-view','data-workspace-view','data-search','data-catalogue-count'])assert.ok(studioHtml.includes(marker));
+assert.ok(/<section[^>]*data-workspace-view[^>]*\bhidden\b/.test(studioHtml),'Workspace is hidden until a mission opens');
+assert.ok(/<section[^>]*data-learning-view[^>]*\bhidden\b/.test(studioHtml),'Learning dashboard opens on demand');
+assert.ok(simulatorSource.includes("this.changeView('workspace')")&&simulatorSource.includes('this.renderCatalogue()'));
+assert.ok(simulatorSource.includes("this.view==='workspace'")&&simulatorSource.includes('row.hidden=!visible'));
+const workspaceSource=simulatorSource.split('<section data-workspace-view')[1].split('</ghc-studio-simulator>')[0];
+assert.ok(!workspaceSource.includes('data-mission=')&&!workspaceSource.includes('data-search'),'Workspace must not duplicate the catalogue');
 const missionSource=read('src/data/foundation-studio-missions.mjs');
 assert.ok(simulatorSource.includes('advance(state,') && simulatorSource.includes('assessAnswer(state,') &&
   simulatorSource.includes('node.textContent=value'));
@@ -116,6 +114,12 @@ for(const m of missions){
 }
 progress.dependency=advance(progress.dependency,0);
 assert.equal(progress.container.stage,0,'Challenge progress must remain independent');
+const allComplete=initialProgress();
+for(const m of missions){let state=allComplete[m.id];for(let i=0;i<3;i++)state=advance(state,i);allComplete[m.id]=assessAnswer(state,m.correct);}
+assert.equal(summarize(allComplete).objectives,45);
+assert.equal(summarize(allComplete).correct,15);
+assert.equal(summarize(allComplete).next,null);
+assert.equal(summarize(allComplete).achievement,'GHC Studio Simulation Explorer');
 assert.ok(simulatorSource.includes('@media(max-width:40rem)'));
 
 // Every Explore sidebar destination must use the Academy-aligned canvas.
