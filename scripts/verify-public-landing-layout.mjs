@@ -29,6 +29,33 @@ const files=dir=>readdirSync(dir,{withFileTypes:true}).flatMap(e=>{
 assert.equal(files('src/content/docs').filter(file=>/^template:\s*splash\s*$/m.test(read(file))).length,
   splash.length,'Review new splash pages before changing widths');
 
+// Studio preview is a sidebar-preserving, non-executing learning guide.
+const studioSource=read('src/content/docs/studio/index.mdx');
+const studioHtml=built('/studio/');
+assert.ok(!/^template:\s*splash\s*$/m.test(studioSource));
+assert.ok(/<html\b[^>]*\bdata-has-sidebar\b/.test(studioHtml),
+  'Studio preview must preserve Foundation sidebar');
+assert.ok(studioHtml.includes('ghc-explore-width-marker'));
+assert.equal((studioHtml.match(/<h1(?:\s|>)/g)||[]).length,1);
+assert.ok(built('/').includes('href="/studio/"'));
+assert.ok(studioHtml.includes('Illustrative evidence') && studioHtml.includes('Live lab status:'));
+// Count only the three preview disclosures, not Starlight sidebar groups.
+const studioAnswers=[ 
+  'Approve the build because the scan completed',
+  'Verify affected versions and publisher fixes',
+  'Ignore the finding because the application starts',
+];
+assert.equal((studioSource.match(/<details\b/g)||[]).length,3);
+for(const answer of studioAnswers){
+  const summaries=[...studioHtml.matchAll(/<summary\b[^>]*>([\s\S]*?)<\/summary>/g)];
+  assert.equal(summaries.filter(([,body])=>body.replace(/<[^>]*>/g,'').trim()===answer).length,1,
+    'Expected exactly one rendered Studio answer: '+answer);
+}
+assert.ok(!/<(?:script|iframe|form|input|button)\b/i.test(studioSource),
+  'Studio preview must remain a native disclosure-only guide');
+assert.ok(!/\b(?:fetch|WebSocket|XMLHttpRequest|sendBeacon)\s*\(/.test(studioSource),
+  'Studio preview must not contact runtime services');
+
 // Every Explore sidebar destination must use the Academy-aligned canvas.
 // All 17 original Explore destinations retain Starlight's sidebar and
 // explicitly opt in to the 78rem Explore canvas. Four stage guides also opt in.
