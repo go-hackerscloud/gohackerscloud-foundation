@@ -1,0 +1,106 @@
+---
+const files = [
+  {id:'manifest',label:'package.json',body:'{\n  "name": "sample-app",\n  "dependencies": {\n    "example-library": "1.0.0"\n  }\n}'},
+  {id:'scan',label:'scan-report.txt',body:'SIMULATED SCAN\nexample-library 1.0.0\nStatus: remediation required\nIllustrative fix: 1.0.1'},
+  {id:'policy',label:'release-policy.txt',body:'Release gate: blocked\nVerify publisher evidence\nReview compatibility\nRescan before approval'}
+];
+---
+<ghc-studio-simulator class="sim">
+  <header class="sim-head">
+    <div><span class="eyebrow">GHC STUDIO / LEARNING SANDBOX</span><h2>DevSecOps mission control</h2><p>LAB-108 · Beginner · 10–15 min · Fictional data</p></div>
+    <div class="sim-actions"><button type="button" data-action="expand" aria-pressed="false">Focus mode</button><button type="button" data-action="reset">Reset</button></div>
+  </header>
+  <p class="notice">Browser simulation only. No shell, network connection, live scan, account or saved learner data.</p>
+  <div class="sim-grid">
+    <aside class="sim-panel"><h3>Challenge catalogue</h3><p class="active">01 · Dependency security<br/><small>Available simulation</small></p><p>02 · Container scanning<br/><small>Planned — unavailable</small></p><p>03 · Pipeline policy<br/><small>Planned — unavailable</small></p>
+      <h3>Evidence explorer</h3>
+      {files.map((f,i)=><button type="button" data-file={f.id} aria-pressed={i===0}>{f.label}</button>)}
+    </aside>
+    <section class="sim-panel"><h3 data-file-title>package.json</h3><pre class="editor" data-editor>{files[0].body}</pre>
+      <h3>Simulated terminal</h3><p class="hint">Select a preset action; no arbitrary command input.</p>
+      <pre class="terminal" data-log aria-live="polite">ghc-demo $ Ready — choose an action.</pre>
+      <div class="sim-actions"><button type="button" data-action="scan">Inspect sample scan</button><button type="button" data-action="review">Review simulated fix</button><button type="button" data-action="rescan">Simulate rescan</button></div>
+    </section>
+    <aside class="sim-panel"><h3>Mission progress</h3><progress value="0" max="3" aria-label="Simulation progress"></progress><p data-progress>0 / 3 objectives</p>
+      <ol><li data-step="scan">Inspect findings</li><li data-step="review">Review fix</li><li data-step="rescan">Rescan example</li></ol>
+      <h3>Assessment feedback</h3><p data-feedback role="status">Start by inspecting the sample scan.</p><p class="hint">Completion is a learning checkpoint, never release approval.</p>
+    </aside>
+  </div>
+  {files.map(f=><template data-fixture={f.id}>{f.body}</template>)}
+</ghc-studio-simulator>
+
+<script>
+class GhcStudioSimulator extends HTMLElement {
+  private stage = 0;
+  connectedCallback() {
+    if (this.dataset.ready) return;
+    this.dataset.ready = 'true';
+    this.addEventListener('click', event => {
+      if (!(event.target instanceof Element)) return;
+      const btn = event.target.closest('button');
+      if (!btn || !this.contains(btn)) return;
+      const file = btn.dataset.file;
+      if (file) {
+        const fixture = Array.from(this.querySelectorAll<HTMLTemplateElement>('template[data-fixture]')).find(t => t.dataset.fixture === file);
+        if (!fixture) return;
+        this.put('[data-editor]', fixture.content.textContent || '');
+        this.put('[data-file-title]', btn.textContent || '');
+        this.querySelectorAll('[data-file]').forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+        return;
+      }
+      const action = btn.dataset.action;
+      if (action === 'expand') {
+        const active = this.classList.toggle('focus-mode');
+        btn.setAttribute('aria-pressed',String(active));
+        btn.textContent = active ? 'Exit focus mode' : 'Focus mode';
+        return;
+      }
+      if (action === 'reset') {
+        this.stage = 0;
+        this.put('[data-log]', 'ghc-demo $ Ready — choose an action.');
+        this.put('[data-feedback]', 'Start by inspecting the sample scan.');
+        this.renderProgress();
+        const first = this.querySelector<HTMLButtonElement>('[data-file="manifest"]');
+        first?.click();
+        return;
+      }
+      const order = ['scan','review','rescan'];
+      const next = order.indexOf(action || '');
+      if (next < 0) return;
+      if (next !== this.stage) {
+        this.put('[data-feedback]', next < this.stage ? 'Already completed. Continue or reset.' : 'Complete the preceding objective first.');
+        return;
+      }
+      const logs = ['ghc-demo $ scan\nSIMULATED: outdated example-library 1.0.0\nRelease blocked.', 'ghc-demo $ review\nSIMULATED: illustrative fix 1.0.1\nCompatibility and publisher review required.', 'ghc-demo $ rescan\nSIMULATED: sample finding resolved\nNo real release approval granted.'];
+      const feedback = ['Finding identified. Review the illustrative fix.', 'Fix reviewed in this fictional scenario. Simulate a rescan.', 'Mission complete! You practised a remediation workflow. No real scan or authorization occurred.'];
+      this.put('[data-log]', logs[next]);
+      this.put('[data-feedback]', feedback[next]);
+      this.stage++;
+      this.renderProgress();
+    });
+  }
+  private put(selector: string, value: string) { const node=this.querySelector(selector); if(node) node.textContent=value; }
+  private renderProgress() {
+    const progress=this.querySelector('progress'); if(progress) progress.value=this.stage;
+    this.put('[data-progress]', this.stage+' / 3 objectives');
+    this.querySelectorAll('[data-step]').forEach((node,i)=>node.classList.toggle('complete',i<this.stage));
+  }
+}
+if (!customElements.get('ghc-studio-simulator')) customElements.define('ghc-studio-simulator',GhcStudioSimulator);
+</script>
+
+<style>
+.sim{display:block;border:1px solid var(--sl-color-gray-5);border-radius:1rem;padding:1rem;margin-block:1.5rem;min-width:0}
+.sim-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem}.sim-head h2{margin:0}.eyebrow,.hint{font-size:.8rem;color:var(--sl-color-gray-2)}
+.notice{border-inline-start:3px solid var(--sl-color-accent);padding:.6rem;background:var(--sl-color-gray-6)}
+.sim-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr) minmax(0,1fr);gap:.75rem}
+.sim-panel{min-width:0;border:1px solid var(--sl-color-gray-5);padding:.75rem;border-radius:.65rem}.sim-panel h3{font-size:1rem;margin-block:.75rem}
+.sim button{border:1px solid var(--sl-color-gray-4);background:var(--sl-color-gray-6);color:var(--sl-color-text);border-radius:.4rem;padding:.45rem .65rem;cursor:pointer;font:inherit;font-size:.8rem}
+.sim button[aria-pressed="true"],.active{border-inline-start:3px solid var(--sl-color-accent);padding:.5rem}
+.sim button:focus-visible{outline:2px solid var(--sl-color-accent-high);outline-offset:3px}.sim-actions{display:flex;flex-wrap:wrap;gap:.5rem}.sim-panel [data-file]{display:block;width:100%;text-align:start;margin-block:.4rem;overflow-wrap:anywhere}
+.editor,.terminal{white-space:pre-wrap;overflow-wrap:anywhere;min-height:7rem;padding:1rem;border-radius:.5rem;background:#101827;color:#e2e8f0;font-size:.85rem}
+.terminal{color:#86efac}.sim progress{width:100%;accent-color:var(--sl-color-accent)}.complete{font-weight:700}.complete::marker{content:'✓  '}
+.focus-mode{position:fixed;inset:0;z-index:10000;overflow:auto;background:var(--sl-color-bg);margin:0;border-radius:0;padding:clamp(1rem,3vw,3rem)}
+@media(max-width:65rem){.sim-grid{grid-template-columns:minmax(0,1fr) minmax(0,2fr)}.sim-grid>aside:last-child{grid-column:1/-1}}
+@media(max-width:40rem){.sim-grid{grid-template-columns:minmax(0,1fr)}}
+</style>
