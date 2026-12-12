@@ -38,7 +38,8 @@ assert.ok(foundationSidebar.slice(1).every(group=>group.collapsed===true),'Other
 const allSidebarLinks=sidebarLinks();
 const baseline=[...new Set(['/explore/',...original,'/learning-stages/','/learning-stages/core/','/learning-stages/security/','/learning-stages/professional/','/curriculum/#lesson-directory',...foundationModules.map(item=>item.link),...foundationPortfolioProjects.map(item=>foundationPortfolioURL(item.id)),'/learning-hub/career-paths/','/learning-hub/certification-paths/','/learning-hub/interview-paths/','/learning-hub/it-interview/',...ghcCareerPathways.flatMap(role=>[ghcCareerURL(role.id),ghcCertURL(role.id),ghcInterviewURL(role.id)]),'/ghc-labs/how-it-works/','/ghc-labs/track-selection/','/ghc-labs/instructor-demo/','/ghc-labs/faq/'])];
 assert.equal(new Set(allSidebarLinks).size,allSidebarLinks.length,'No repeated sidebar destinations');
-assert.deepEqual(new Set(allSidebarLinks),new Set(baseline),'Retain every pre-P2.2 unique sidebar destination');
+assert.deepEqual(new Set(allSidebarLinks),new Set([...baseline,'/studio/']),'Retain every pre-P2.2 unique sidebar destination plus the approved Studio preview');
+assert.ok(sidebarLinks(foundationSidebar.find(group=>group.label==='Practical Learning').items).includes('/studio/'), 'Studio preview belongs under Practical Learning');
 const curriculumHtml=html('/curriculum/');
 for(const href of allSidebarLinks){
  assert.ok(curriculumHtml.includes('href="'+href+'"'),'Built curriculum missing navigation destination: '+href);
