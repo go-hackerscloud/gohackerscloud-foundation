@@ -1,21 +1,4 @@
-import {missions,initialProgress,score} from './foundation-studio-missions.mjs';
-export const STORAGE_KEY='ghc-studio-learning-v1';
-export function decode(raw){
- if(typeof raw!=='string'||raw.length>16384)return null;
- try{
-  const p=JSON.parse(raw);
-  if(!p||p.version!==1||p.optIn!==true||!p.states||Object.keys(p.states).length!==missions.length)return null;
-  const clean=initialProgress();
-  for(const m of missions){
-   const s=p.states[m.id];
-   if(!s||!Number.isInteger(s.stage)||s.stage<0||s.stage>3||
-      !(s.answer===null||(s.stage===3&&Number.isInteger(s.answer)&&s.answer>=0&&s.answer<3)))return null;
-   clean[m.id]={stage:s.stage,answer:s.answer};
-  }
-  return clean;
- }catch{return null;}
-}
-export function encode(states){return JSON.stringify({version:1,optIn:true,states});}
+import {missions,score} from './foundation-studio-missions.mjs';
 export function summarize(states){
  const rows=missions.map(m=>({id:m.id,title:m.title,objectives:states[m.id].stage,assessed:states[m.id].answer!==null,correct:score(m,states[m.id])}));
  const assessed=rows.filter(r=>r.assessed).length, objectives=rows.reduce((a,r)=>a+r.objectives,0),correct=rows.reduce((a,r)=>a+r.correct,0);
