@@ -69,7 +69,28 @@ assert.ok(simulatorSource.includes('advance(state,') && simulatorSource.includes
   simulatorSource.includes('node.textContent=value'));
 assert.ok(!/\b(?:fetch|WebSocket|XMLHttpRequest|sendBeacon|eval|Function)\s*\(/.test(missionSource));
 const {missions,initialProgress,advance,assessAnswer,score}=await import('../src/data/foundation-studio-missions.mjs');
-assert.deepEqual(missions.map(m=>m.id),['dependency','container','pipeline','secrets','sbom']);
+assert.deepEqual(missions.map(m=>m.id),['dependency','container','pipeline','secrets','sbom','iam','s3','ec2','cloudtrail','cloud-posture','pod','rbac','network','k8s-secrets','admission']);
+for(const track of ['devsecops','cloud','kubernetes']){
+ assert.equal(missions.filter(m=>m.track===track).length,5);
+ assert.ok(studioHtml.includes('data-track="'+track+'"'));
+}
+const {summarize,completionText}=await import('../src/data/foundation-studio-learning.mjs');
+const trackProgress=initialProgress();
+assert.equal(summarize(trackProgress).total,15);
+assert.equal(summarize(trackProgress).objectives,0);
+for(const m of missions.filter(m=>m.track==='cloud')){
+ let state=trackProgress[m.id];
+ for(let i=0;i<3;i++)state=advance(state,i);
+ trackProgress[m.id]=assessAnswer(state,m.correct);
+}
+const trackSummary=summarize(trackProgress);
+assert.equal(trackSummary.assessed,5);
+assert.equal(trackSummary.objectives,15);
+assert.equal(trackSummary.correct,5);
+assert.equal(trackSummary.tracks.find(t=>t.id==='cloud').achievement,'Cloud Security Explorer');
+assert.equal(trackSummary.tracks.find(t=>t.id==='devsecops').assessed,0);
+assert.match(completionText(trackProgress),/not a certificate or verified credential/);
+assert.match(completionText(trackProgress),/Cloud Security: 5\/5 assessed/);
 const progress=initialProgress();
 for(const m of missions){
   assert.equal(m.files.length,3);
