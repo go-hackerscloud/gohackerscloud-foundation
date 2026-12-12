@@ -3,26 +3,52 @@ import { missions, tracks } from '../data/foundation-studio-missions.mjs';
 const first=missions[0];
 ---
 <ghc-studio-simulator class="sim">
-<header class="sim-head"><div><span class="eyebrow">GHC STUDIO / SECURITY MISSIONS</span><h2>Security mission control</h2><p data-meta>DevSecOps · {first.difficulty} · {first.minutes} min · Fictional data</p></div><div class="sim-actions"><button type="button" data-action="expand" aria-pressed="false">Focus mode</button><button type="button" data-action="reset">Reset mission</button></div></header>
-<p class="notice">Browser simulation only. No shell, runtime connection, live scan or account. Progress is session-only and resets when you reload or leave this page.</p>
-<section class="sim-dashboard" aria-label="Studio learning dashboard">
-<h3>My Studio learning</h3><div class="sim-metrics"><div><small>Missions assessed</small><strong data-total-missions>0 / {missions.length}</strong></div><div><small>Objectives</small><strong data-total-objectives>0 / {missions.length*3}</strong></div><div><small>Correct answers</small><strong data-total-score>0 / {missions.length}</strong></div></div>
+<header class="studio-hero" data-home-view>
+  <span class="eyebrow">GOHACKERSCLOUD FOUNDATION · SIMULATION EDITION V1.0</span>
+  <h2>Learn. Practise. Build. Secure.</h2>
+  <p>Develop practical security reasoning through guided, interactive simulations. Choose a lab, explore sample evidence and assess your understanding.</p>
+  <div class="hero-metrics"><div><strong>{missions.length}</strong><span>Simulations</span></div><div><strong>{missions.length*3}</strong><span>Objectives</span></div><div><strong>{tracks.length}</strong><span>Learning tracks</span></div></div>
+</header>
+<p class="notice">Simulation only. Fictional evidence and preset actions; no shell, runtime connection, live scan or account. Progress stays in this page session and resets on reload.</p>
+<nav class="studio-nav" aria-label="Studio views">
+  <button type="button" data-view="catalogue" aria-pressed="true">Explore labs</button>
+  <button type="button" data-view="learning" aria-pressed="false">My Learning</button>
+</nav>
+<section class="studio-catalogue" data-catalogue-view>
+<h2>Explore GHC Studio Labs</h2>
+<div class="studio-labs">
+{tracks.map(t=><article class="studio-lab"><span class="lab-symbol" aria-hidden="true">{t.id==='devsecops'?'01':t.id==='cloud'?'02':'03'}</span><h3>{t.title} Lab</h3><p>{t.id==='devsecops'?'Secure software delivery, dependencies, pipelines and supply chains.':t.id==='cloud'?'Explore IAM, cloud storage, network access and audit evidence.':'Review workload privilege, RBAC, network isolation and admission policies.'}</p><small>{missions.filter(m=>m.track===t.id).length} challenges · Beginner to intermediate</small><button type="button" data-lab={t.id}>Explore {t.title} Lab →</button></article>)}
+</div>
+<h2 id="studio-catalogue-heading" tabindex="-1">Complete GHC Studio simulation catalogue</h2>
+<div class="catalogue-tools"><div class="sim-actions" aria-label="Filter challenge catalogue"><button type="button" data-track="all" aria-pressed="true">All</button>{tracks.map(t=><button type="button" data-track={t.id} aria-pressed="false">{t.title}</button>)}</div><label class="search-label">Search simulations <input type="search" data-search maxlength="120" placeholder="e.g. IAM, RBAC or SBOM" autocomplete="off"/></label></div>
+<p data-catalogue-count role="status">{missions.length} simulations</p>
+<div class="mission-list">{missions.map((m,i)=><article data-mission-row={m.id}><div><small>{String(i+1).padStart(2,'0')} · {tracks.find(t=>t.id===m.track)?.title}</small><h3>{m.title}</h3><p>{m.difficulty} · {m.minutes} min · 3 objectives</p><small data-catalogue-progress={m.id}>Not started</small></div><button type="button" data-mission={m.id}>Open simulation <span aria-hidden="true">→</span></button></article>)}</div>
+<p data-empty hidden>No simulations match your search. Try another term or choose All.</p>
+</section>
+<section class="sim-dashboard" data-learning-view hidden aria-label="Studio learning dashboard">
+<h2 tabindex="-1" data-learning-heading>My Learning</h2><div class="sim-metrics"><div><small>Missions assessed</small><strong data-total-missions>0 / {missions.length}</strong></div><div><small>Objectives</small><strong data-total-objectives>0 / {missions.length*3}</strong></div><div><small>Correct answers</small><strong data-total-score>0 / {missions.length}</strong></div></div>
 <div class="sim-metrics">{tracks.map(t=><div><small>{t.title}</small><strong data-track-result={t.id}>0 / {missions.filter(m=>m.track===t.id).length}</strong><small data-track-achievement={t.id}>Not yet earned</small></div>)}</div><p data-achievement>Achievement: Not yet earned</p><p data-recommendation>Recommended: Dependency security</p>
 <div class="sim-actions"><button type="button" data-action="next">Continue recommended mission</button><button type="button" data-action="clear">Clear all progress</button><button type="button" data-action="export">Download learning summary</button></div>
 <p data-privacy role="status">Progress is kept only in page memory. A downloaded summary is not a certificate or verified credential.</p>
 <details><summary>Mission results</summary><ul>{missions.map(m=><li data-result={m.id}>{m.title}: Not assessed</li>)}</ul></details>
 </section>
+<section data-workspace-view hidden class="studio-workspace">
+<header class="sim-head"><div><button type="button" data-view="catalogue">← Back to catalogue</button><h2 tabindex="-1" data-workspace-heading>{first.title}</h2><p data-meta>DevSecOps · {first.difficulty} · {first.minutes} min · Fictional data</p></div><div class="sim-actions"><button type="button" data-action="expand" aria-pressed="false">Focus mode</button><button type="button" data-action="reset">Reset mission</button></div></header>
 <div class="sim-grid">
-<aside class="sim-panel"><h3>Challenge catalogue</h3><div class="sim-actions" aria-label="Filter challenge catalogue"><button type="button" data-track="all" aria-pressed="true">All</button>{tracks.map(t=><button type="button" data-track={t.id} aria-pressed="false">{t.title}</button>)}</div>{missions.map((m,i)=><button type="button" data-mission={m.id} aria-pressed={i===0}>{String(i+1).padStart(2,'0')} · {m.title} · {m.difficulty}</button>)}<h3>Evidence explorer</h3>{first.files.map((f,i)=><button type="button" data-file={i} aria-pressed={i===0}>{f[0]}</button>)}</aside>
+<aside class="sim-panel"><h3>Evidence explorer</h3>{first.files.map((f,i)=><button type="button" data-file={i} aria-pressed={i===0}>{f[0]}</button>)}</aside>
 <section class="sim-panel"><h3 data-file-title>{first.files[0][0]}</h3><pre class="editor" data-editor>{first.files[0][1]}</pre><h3>Simulated terminal</h3><p class="hint">Select a preset action; no arbitrary command input.</p><pre class="terminal" data-log aria-live="polite">ghc-demo $ Ready — choose an action.</pre><div class="sim-actions">{first.steps.map((s,i)=><button type="button" data-step-action={i}>{s[0]}</button>)}</div><button type="button" data-action="hint">Show hint</button><p data-hint aria-live="polite"></p></section>
 <aside class="sim-panel"><h3>Mission progress</h3><progress value="0" max="3" aria-label="Simulation progress"></progress><p data-progress>0 / 3 objectives</p><ol>{first.steps.map((s,i)=><li data-step={i}>{s[0]}</li>)}</ol><h3>Assessment feedback</h3><p data-feedback role="status">Complete the three objectives to unlock the knowledge checkpoint.</p><p data-question>{first.question}</p>{first.options.map((o,i)=><button type="button" data-answer={i} disabled>{o}</button>)}<p data-score>Score: 0 / 1</p><p data-summary aria-live="polite">Catalogue: 0 / {missions.length} assessed</p><p class="hint">Completion is a learning checkpoint, never release approval.</p></aside>
 </div>
+</section>
 </ghc-studio-simulator>
 <script>
 import {missions,tracks,initialProgress,advance,assessAnswer,score} from '../data/foundation-studio-missions.mjs';
 import {summarize,completionText} from '../data/foundation-studio-learning.mjs';
 class GhcStudioSimulator extends HTMLElement {
  private selected=0;
+ private view='catalogue';
+ private query='';
+ private lastMission='';
  private filter='all';
  private file=0;
  private states=initialProgress();
@@ -31,21 +57,34 @@ class GhcStudioSimulator extends HTMLElement {
  connectedCallback(){
   if(this.dataset.ready)return;
   this.dataset.ready='true';
+  this.addEventListener('input',event=>{
+   const field=event.target;
+   if(!(field instanceof HTMLInputElement)||!field.hasAttribute('data-search'))return;
+   this.query=field.value.trim().toLowerCase();this.renderCatalogue();
+  });
   this.addEventListener('click',event=>{
    if(!(event.target instanceof Element))return;
    const btn=event.target.closest('button');
    if(!btn||!this.contains(btn))return;
    const m=missions[this.selected];
    const state=this.states[m.id];
-   if(btn.dataset.track!==undefined){
-    const filter=btn.dataset.track;
+   if(btn.dataset.view!==undefined){
+    const view=btn.dataset.view;
+    if(view!=='catalogue'&&view!=='learning')return;
+    this.changeView(view);return;
+   }else if(btn.dataset.track!==undefined||btn.dataset.lab!==undefined){
+    const filter=btn.dataset.track??btn.dataset.lab;
     if(filter!=='all'&&!tracks.some(t=>t.id===filter))return;
     this.filter=filter;
-    if(filter!=='all'&&m.track!==filter){this.selected=missions.findIndex(x=>x.track===filter);this.file=0;this.hint=false;this.feedback='';}
+    if(btn.dataset.lab!==undefined){
+     this.query='';const field=this.querySelector<HTMLInputElement>('[data-search]');if(field)field.value='';
+     this.renderCatalogue();this.querySelector<HTMLElement>('#studio-catalogue-heading')?.focus();return;
+    }
    }else if(btn.dataset.mission!==undefined){
     const idx=missions.findIndex(x=>x.id===btn.dataset.mission);
     if(idx<0)return;
-    this.selected=idx;this.file=0;this.hint=false;this.feedback='';
+    this.selected=idx;this.lastMission=missions[idx].id;this.file=0;this.hint=false;this.feedback='';
+    this.changeView('workspace');return;
    }else if(btn.dataset.file!==undefined){
     const i=Number(btn.dataset.file);if(!Number.isInteger(i)||i<0||i>=m.files.length)return;
     this.file=i;
@@ -61,12 +100,12 @@ class GhcStudioSimulator extends HTMLElement {
     this.states[m.id]={stage:0,answer:null};this.file=0;this.hint=false;this.feedback='';
    }else if(btn.dataset.action==='clear'){
     if(!window.confirm('Clear all Studio mission progress in this session?'))return;
-    this.states=initialProgress();this.filter='all';this.selected=0;this.file=0;this.hint=false;this.feedback='';
+    this.states=initialProgress();this.filter='all';this.query='';this.selected=0;const field=this.querySelector<HTMLInputElement>('[data-search]');if(field)field.value='';this.file=0;this.hint=false;this.feedback='';
     this.put('[data-privacy]','All Studio session progress cleared.');
    }else if(btn.dataset.action==='next'){
     const id=summarize(this.states).next;
     if(id===null)return;
-    this.selected=missions.findIndex(x=>x.id===id);this.filter='all';this.file=0;this.hint=false;this.feedback='';
+    this.selected=missions.findIndex(x=>x.id===id);this.lastMission=id;this.file=0;this.hint=false;this.feedback='';this.changeView('workspace');return;
    }else if(btn.dataset.action==='export'){
     const url=URL.createObjectURL(new Blob([completionText(this.states)],{type:'text/plain;charset=utf-8'}));
     const a=document.createElement('a');a.href=url;a.download='ghc-studio-learning-summary.txt';a.click();URL.revokeObjectURL(url);return;
@@ -82,7 +121,38 @@ class GhcStudioSimulator extends HTMLElement {
   this.render();
  }
  private put(selector:string,value:string){const node=this.querySelector(selector);if(node)node.textContent=value;}
+ private changeView(view:string){
+  this.view=view;
+  if(view!=='workspace'&&this.classList.contains('focus-mode')){
+   this.classList.remove('focus-mode');const expand=this.querySelector<HTMLButtonElement>('[data-action="expand"]');if(expand){expand.setAttribute('aria-pressed','false');expand.textContent='Focus mode';}
+  }
+  this.render();
+  if(view==='workspace')this.querySelector<HTMLElement>('[data-workspace-heading]')?.focus();
+  else if(view==='learning')this.querySelector<HTMLElement>('[data-learning-heading]')?.focus();
+  else {
+   const last=Array.from(this.querySelectorAll<HTMLButtonElement>('[data-mission]')).find(b=>b.dataset.mission===this.lastMission&&!b.closest('[hidden]'));
+   if(last)last.focus();else this.querySelector<HTMLElement>('#studio-catalogue-heading')?.focus();
+  }
+ }
+ private renderCatalogue(){
+  let count=0;
+  this.querySelectorAll<HTMLElement>('[data-mission-row]').forEach(row=>{
+   const m=missions.find(x=>x.id===row.dataset.missionRow);if(!m)return;
+   const track=tracks.find(t=>t.id===m.track)?.title||'';
+   const visible=(this.filter==='all'||m.track===this.filter)&&[m.title,m.id,track,m.difficulty].join(' ').toLowerCase().includes(this.query);
+   row.hidden=!visible;if(visible)count++;
+   const state=this.states[m.id];const label=row.querySelector('[data-catalogue-progress]');if(label)label.textContent=state.answer!==null?(score(m,state)?'Assessed · Correct':'Assessed · Review needed'):state.stage?state.stage+'/3 objectives':'Not started';
+  });
+  this.put('[data-catalogue-count]',count+' of '+missions.length+' simulations');
+  const empty=this.querySelector<HTMLElement>('[data-empty]');if(empty)empty.hidden=count!==0;
+  this.querySelectorAll<HTMLButtonElement>('[data-track]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.track===this.filter)));
+ }
  private render(){
+  for(const [selector,visible] of [['[data-home-view]',this.view==='catalogue'],['[data-catalogue-view]',this.view==='catalogue'],['[data-learning-view]',this.view==='learning'],['[data-workspace-view]',this.view==='workspace']] as const){
+   const el=this.querySelector<HTMLElement>(selector);if(el)el.hidden=!visible;
+  }
+  this.querySelectorAll<HTMLButtonElement>('.studio-nav [data-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===this.view)));
+  this.renderCatalogue();
   const summary=summarize(this.states);
   for(const t of summary.tracks){
    this.put('[data-track-result="'+t.id+'"]',t.assessed+' / '+t.total);
@@ -96,6 +166,7 @@ class GhcStudioSimulator extends HTMLElement {
   const next=this.querySelector<HTMLButtonElement>('[data-action="next"]');if(next)next.disabled=summary.next===null;
   this.querySelectorAll('[data-result]').forEach((node,i)=>{const r=summary.rows[i];node.textContent=r.title+': '+r.objectives+'/3 objectives; '+(r.assessed?(r.correct?'Correct':'Review needed'):'Not assessed');});
   const m=missions[this.selected],s=this.states[m.id];
+  this.put('[data-workspace-heading]',m.title);
   this.put('[data-meta]',(tracks.find(t=>t.id===m.track)?.title||'Security')+' · '+m.difficulty+' · '+m.minutes+' min · Fictional data');
   this.put('[data-file-title]',m.files[this.file][0]);this.put('[data-editor]',m.files[this.file][1]);
   this.put('[data-log]',s.stage?'ghc-demo $ '+m.steps[s.stage-1][0]+'\n'+m.steps[s.stage-1][1]:'ghc-demo $ Ready — choose an action.');
@@ -106,8 +177,7 @@ class GhcStudioSimulator extends HTMLElement {
   this.put('[data-summary]','Catalogue: '+missions.filter(x=>this.states[x.id].answer!==null).length+' / '+missions.length+' assessed');
   this.put('[data-progress]',s.stage+' / 3 objectives');
   const p=this.querySelector('progress');if(p)p.value=s.stage;
-  this.querySelectorAll<HTMLButtonElement>('[data-track]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.track===this.filter)));
-  this.querySelectorAll<HTMLButtonElement>('[data-mission]').forEach(b=>{b.setAttribute('aria-pressed',String(b.dataset.mission===m.id));b.hidden=this.filter!=='all'&&missions.find(x=>x.id===b.dataset.mission)?.track!==this.filter;});
+
   this.querySelectorAll<HTMLButtonElement>('[data-file]').forEach((b,i)=>{b.textContent=m.files[i][0];b.setAttribute('aria-pressed',String(i===this.file));});
   this.querySelectorAll<HTMLButtonElement>('[data-step-action]').forEach((b,i)=>{b.textContent=m.steps[i][0];});
   this.querySelectorAll('[data-step]').forEach((node,i)=>{node.textContent=m.steps[i][0];node.classList.toggle('complete',i<s.stage);});
@@ -133,4 +203,8 @@ if(!customElements.get('ghc-studio-simulator'))customElements.define('ghc-studio
 .sim-panel [data-mission],.sim-panel [data-answer]{display:block;width:100%;text-align:start;margin-block:.4rem;overflow-wrap:anywhere}.sim button:disabled{opacity:.65;cursor:not-allowed}
 .sim-dashboard{border:1px solid var(--sl-color-gray-5);border-radius:.75rem;padding:1rem;margin-block:1rem}.sim-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem}.sim-metrics>div{border:1px solid var(--sl-color-gray-5);border-radius:.5rem;padding:.75rem;min-width:0}.sim-metrics strong{display:block;font-size:1.3rem}.sim-dashboard summary{cursor:pointer}.sim-dashboard summary:focus-visible{outline:2px solid var(--sl-color-accent-high)}@media(max-width:40rem){.sim-metrics{grid-template-columns:1fr}}
 .sim-panel [data-mission][hidden]{display:none}
+
+.sim [hidden]{display:none!important}.studio-hero{background:#101d30;color:#e2e8f0;border-radius:1rem;padding:clamp(1rem,3vw,2.5rem)}.studio-hero h2{color:white;margin:.5rem 0;font-size:clamp(1.5rem,3vw,2.6rem)}.studio-hero .eyebrow{color:#67e8f9}.hero-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.75rem;margin-top:1rem}.hero-metrics div{border-top:1px solid #475569;padding:.75rem 0;display:grid}.hero-metrics strong{font-size:1.6rem;color:#67e8f9}.hero-metrics span{font-size:.85rem}.studio-nav{display:flex;gap:.5rem;margin-block:1rem}.studio-nav button{padding:.65rem 1rem}.studio-labs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.75rem}.studio-lab{border:1px solid var(--sl-color-gray-5);border-radius:.75rem;padding:1rem;display:flex;flex-direction:column;gap:.5rem;min-width:0}.studio-lab h3{font-size:1.15rem;margin:0}.studio-lab p{flex:1;margin:0}.lab-symbol{font-weight:700;color:var(--sl-color-accent-high);font-size:.85rem}.studio-lab button{align-self:flex-start}.catalogue-tools{display:flex;flex-wrap:wrap;gap:1rem;align-items:end}.search-label{display:grid;gap:.3rem;font-size:.8rem;flex:1;min-width:min(100%,12rem)}.search-label input{width:100%;min-width:0;border:1px solid var(--sl-color-gray-4);border-radius:.5rem;padding:.55rem;background:var(--sl-color-bg);color:var(--sl-color-text);font:inherit}.search-label input:focus-visible{outline:2px solid var(--sl-color-accent-high);outline-offset:2px}.mission-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem}.mission-list article{border:1px solid var(--sl-color-gray-5);border-radius:.65rem;padding:.75rem;display:flex;align-items:center;justify-content:space-between;gap:.6rem;min-width:0;flex-wrap:wrap}.mission-list h3{font-size:1rem;margin:.2rem 0}.mission-list p{font-size:.85rem;margin:0}.mission-list small{color:var(--sl-color-gray-2)}.studio-workspace .sim-head{margin-block:1rem}.studio-workspace .sim-grid{grid-template-columns:minmax(0,1fr) minmax(0,2.4fr) minmax(0,1.4fr);align-items:start}.studio-workspace .sim-panel{align-self:start}
+@media(max-width:65rem){.studio-labs{grid-template-columns:1fr}.studio-workspace .sim-grid{grid-template-columns:minmax(0,1fr) minmax(0,2fr)}}
+@media(max-width:40rem){.mission-list,.studio-workspace .sim-grid{grid-template-columns:minmax(0,1fr)}.hero-metrics{gap:.3rem}.hero-metrics strong{font-size:1.3rem}.hero-metrics span{font-size:.75rem}}
 </style>

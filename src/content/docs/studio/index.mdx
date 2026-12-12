@@ -1,61 +1,9 @@
 ---
-title: GHC Studio — DevSecOps Lab Preview
-description: Explore the upcoming GHC Studio DevSecOps learning workspace through a safe, non-executing LAB-108 walkthrough.
+title: GHC Studio
+description: Explore fifteen interactive cybersecurity simulations across DevSecOps, Cloud Security and Kubernetes Security.
 ---
 import FoundationStudioSimulator from '../../../components/FoundationStudioSimulator.astro';
-import { Card, CardGrid } from '@astrojs/starlight/components';
 
 <div class="ghc-explore-width-marker" aria-hidden="true"></div>
 
 <FoundationStudioSimulator />
-
-<div class="studio-preview">
-  <p><strong>FOUNDATION · PRODUCT PREVIEW</strong></p>
-  <h2>Build your DevSecOps skills, one challenge at a time.</h2>
-  <p>Explore the upcoming GHC Studio learning experience. This preview uses fictional examples only. Live lab sessions and real command execution are not available.</p>
-  <div class="studio-status"><strong>LAB-108 / 01</strong><span>SIMULATION ONLY · No live runtime</span></div>
-  <CardGrid>
-    <Card title="LAB-108 · DevSecOps" icon="open-book">Learn to recognize insecure dependency choices, interpret a sample scan and plan a safe remediation.</Card>
-    <Card title="Your learning workspace" icon="laptop">Review the scenario, inspect sample evidence and check your understanding at your own pace.</Card>
-  </CardGrid>
-  <div class="studio-workbench">
-  <aside class="studio-objectives">
-  <h2>Mission objectives</h2>
-  <ol><li>Inspect the sample pipeline evidence.</li><li>Identify the dependency risk.</li><li>Choose the appropriate remediation step.</li></ol>
-  <p>Guided walkthrough · 3 objectives · Self-assessed</p>
-  </aside>
-  <section class="studio-editor">
-  <h2>Challenge preview: dependency security</h2>
-  <p>Imagine a build pipeline reporting an outdated dependency. Your task is to decide what evidence should be collected before approving a replacement.</p>
-  <p><strong>Illustrative evidence — not a live scan</strong></p>
-  <div class="studio-terminal"><p>● PIPELINE LOG / READ ONLY</p><pre><code>Build: sample-app{"\n"}Dependency: example-library 1.0{"\n"}Finding: update required{"\n"}Release decision: blocked pending review</code></pre></div>
-  <p>Evidence inspection: the sample build completed, but the release decision remains blocked. A successful build does not establish security.</p>
-  </section>
-  </div>
-  <section class="studio-assessment">
-  <h2>Knowledge checkpoint · 1 of 1</h2>
-  <h3>What should you do first?</h3>
-  <details><summary>Approve the build because the scan completed</summary><p>Not yet. A completed scan is not evidence that its findings have been resolved.</p></details>
-  <details><summary>Verify affected versions and publisher fixes</summary><p>Correct. Confirm the affected range, select a compatible fix, and rescan before requesting approval.</p></details>
-  <details><summary>Ignore the finding because the application starts</summary><p>Application functionality does not establish dependency security.</p></details>
-  <p>Self-assessment: review the correct explanation and compare it with your initial reasoning. No score is saved or submitted.</p>
-  </section>
-  <p><strong>Live lab status:</strong> Not available in this preview. No account, worker, terminal, provisioning, or execution connection is provided.</p>
-  <p><a href="/curriculum/">Continue with free Foundation modules</a> · <a href="/">Return to Foundation</a></p>
-</div>
-
-<style>{`
-.studio-preview { max-width: 70rem; margin-inline: auto; padding: clamp(1rem, 4vw, 3rem); border: 1px solid var(--sl-color-gray-5); border-radius: 1rem; background: var(--sl-color-bg); }
-.studio-status { display:flex; flex-wrap:wrap; justify-content:space-between; gap:.5rem; padding:.85rem; border:1px solid var(--sl-color-gray-5); border-radius:.6rem; }
-.studio-workbench { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,2fr); gap:1rem; margin-block:1.5rem; }
-.studio-objectives,.studio-editor,.studio-assessment { min-width:0; padding:1rem; border:1px solid var(--sl-color-gray-5); border-radius:.75rem; }
-.studio-terminal { background:#101827; color:#e2e8f0; padding:1rem; border-radius:.65rem; }
-.studio-terminal pre { background:#101827; color:#e2e8f0; }
-.studio-terminal code { color:inherit; }
-.studio-preview summary:focus-visible { outline:2px solid var(--sl-color-accent-high); outline-offset:4px; }
-@media(max-width:48rem){ .studio-workbench { grid-template-columns:minmax(0,1fr); } }
-.studio-preview h2 { margin-top: 1.5rem; }
-.studio-preview details { padding: 1rem; border: 1px solid var(--sl-color-gray-5); border-radius: .65rem; margin-block: .75rem; }
-.studio-preview summary { cursor: pointer; font-weight: 600; }
-.studio-preview pre { overflow-x: auto; padding: 1rem; border-radius: .65rem; background: var(--sl-color-gray-6); }
-`}</style>
