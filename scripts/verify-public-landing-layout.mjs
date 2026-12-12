@@ -56,6 +56,18 @@ assert.ok(!/<(?:script|iframe|form|input|button)\b/i.test(studioSource),
 assert.ok(!/\b(?:fetch|WebSocket|XMLHttpRequest|sendBeacon)\s*\(/.test(studioSource),
   'Studio preview must not contact runtime services');
 
+// PR65: simulator is a bounded in-memory state machine; retain static preview checks.
+const simulatorSource=read('src/components/FoundationStudioSimulator.astro');
+assert.ok(studioSource.includes('<FoundationStudioSimulator />'));
+assert.ok(studioHtml.includes('ghc-studio-simulator') && studioHtml.includes('Simulation progress'));
+assert.ok(sidebarLinks().includes('/studio/'));
+assert.ok(!/\b(?:fetch|WebSocket|XMLHttpRequest|sendBeacon|eval|Function)\s*\(/.test(simulatorSource));
+assert.ok(!/\b(?:localStorage|sessionStorage|indexedDB|innerHTML)\b/.test(simulatorSource));
+assert.ok(!/<(?:iframe|form|input)\b/i.test(simulatorSource));
+assert.ok(simulatorSource.includes("const order = ['scan','review','rescan']") &&
+  simulatorSource.includes('next !== this.stage') && simulatorSource.includes('node.textContent=value'));
+assert.ok(simulatorSource.includes('@media(max-width:40rem)'));
+
 // Every Explore sidebar destination must use the Academy-aligned canvas.
 // All 17 original Explore destinations retain Starlight's sidebar and
 // explicitly opt in to the 78rem Explore canvas. Four stage guides also opt in.
