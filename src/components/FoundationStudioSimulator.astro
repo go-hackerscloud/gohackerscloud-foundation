@@ -4,12 +4,12 @@ const first=missions[0];
 ---
 <ghc-studio-simulator class="sim">
 <header class="sim-head"><div><span class="eyebrow">GHC STUDIO / DEVSECOPS MISSIONS</span><h2>DevSecOps mission control</h2><p data-meta>LAB-108 · {first.difficulty} · {first.minutes} min · Fictional data</p></div><div class="sim-actions"><button type="button" data-action="expand" aria-pressed="false">Focus mode</button><button type="button" data-action="reset">Reset mission</button></div></header>
-<p class="notice">Browser simulation only. No shell, runtime connection, live scan or account. Progress is session-only unless you explicitly enable saving on this browser.</p>
+<p class="notice">Browser simulation only. No shell, runtime connection, live scan or account. Progress is session-only and resets when you reload or leave this page.</p>
 <section class="sim-dashboard" aria-label="Studio learning dashboard">
 <h3>My Studio learning</h3><div class="sim-metrics"><div><small>Missions assessed</small><strong data-total-missions>0 / 5</strong></div><div><small>Objectives</small><strong data-total-objectives>0 / 15</strong></div><div><small>Correct answers</small><strong data-total-score>0 / 5</strong></div></div>
 <p data-achievement>Achievement: Not yet earned</p><p data-recommendation>Recommended: Dependency security</p>
-<div class="sim-actions"><button type="button" data-action="next">Continue recommended mission</button><button type="button" data-action="save" aria-pressed="false">Enable browser saving</button><button type="button" data-action="clear">Clear all progress</button><button type="button" data-action="export">Download learning summary</button></div>
-<p data-privacy role="status">Saving is off by default. A local summary is not a certificate or verified credential.</p>
+<div class="sim-actions"><button type="button" data-action="next">Continue recommended mission</button><button type="button" data-action="clear">Clear all progress</button><button type="button" data-action="export">Download learning summary</button></div>
+<p data-privacy role="status">Progress is kept only in page memory. A downloaded summary is not a certificate or verified credential.</p>
 <details><summary>Mission results</summary><ul>{missions.map(m=><li data-result={m.id}>{m.title}: Not assessed</li>)}</ul></details>
 </section>
 <div class="sim-grid">
@@ -20,18 +20,16 @@ const first=missions[0];
 </ghc-studio-simulator>
 <script>
 import {missions,initialProgress,advance,assessAnswer,score} from '../data/foundation-studio-missions.mjs';
-import {STORAGE_KEY,decode,encode,summarize,completionText} from '../data/foundation-studio-learning.mjs';
+import {summarize,completionText} from '../data/foundation-studio-learning.mjs';
 class GhcStudioSimulator extends HTMLElement {
  private selected=0;
  private file=0;
  private states=initialProgress();
  private feedback='';
  private hint=false;
- private saving=false;
  connectedCallback(){
   if(this.dataset.ready)return;
   this.dataset.ready='true';
-  try { const stored=decode(localStorage.getItem(STORAGE_KEY)); if(stored){this.states=stored;this.saving=true;} } catch { /* Storage unavailable; continue in memory. */ }
   this.addEventListener('click',event=>{
    if(!(event.target instanceof Element))return;
    const btn=event.target.closest('button');
@@ -55,16 +53,10 @@ class GhcStudioSimulator extends HTMLElement {
     if(next!==state)this.feedback=(score(m,next)?'Correct. ':'Review needed. ')+m.explanation;
    }else if(btn.dataset.action==='reset'){
     this.states[m.id]={stage:0,answer:null};this.file=0;this.hint=false;this.feedback='';
-   }else if(btn.dataset.action==='save'){
-    if(this.saving){
-     try{localStorage.removeItem(STORAGE_KEY);this.saving=false;this.put('[data-privacy]','Saving disabled; current session progress retained.');}catch{this.put('[data-privacy]','Could not remove saved data. Use browser site-data settings.');}
-    }else{
-     try{localStorage.setItem(STORAGE_KEY,encode(this.states));this.saving=true;this.put('[data-privacy]','Saving enabled on this browser only. No data is sent.');}catch{this.put('[data-privacy]','Browser saving unavailable. Progress remains in memory.');}
-    }
    }else if(btn.dataset.action==='clear'){
-    if(!window.confirm('Clear all Studio mission progress and saved Studio data?'))return;
-    this.states=initialProgress();this.selected=0;this.file=0;this.hint=false;this.feedback='';this.saving=false;
-    try{localStorage.removeItem(STORAGE_KEY);this.put('[data-privacy]','All Studio progress cleared; saving disabled.');}catch{this.put('[data-privacy]','Session cleared. Remove saved data in browser site-data settings.');}
+    if(!window.confirm('Clear all Studio mission progress in this session?'))return;
+    this.states=initialProgress();this.selected=0;this.file=0;this.hint=false;this.feedback='';
+    this.put('[data-privacy]','All Studio session progress cleared.');
    }else if(btn.dataset.action==='next'){
     const id=summarize(this.states).next;
     if(id===null)return;
@@ -76,7 +68,6 @@ class GhcStudioSimulator extends HTMLElement {
    else if(btn.dataset.action==='expand'){
     const active=this.classList.toggle('focus-mode');btn.setAttribute('aria-pressed',String(active));btn.textContent=active?'Exit focus mode':'Focus mode';return;
    }else return;
-   if(this.saving){try{localStorage.setItem(STORAGE_KEY,encode(this.states));}catch{this.put('[data-privacy]','Could not save latest progress; current session remains available.');}}
    this.render();
   });
   this.addEventListener('keydown',event=>{
@@ -92,8 +83,6 @@ class GhcStudioSimulator extends HTMLElement {
   this.put('[data-total-score]',summary.correct+' / '+summary.total);
   this.put('[data-achievement]','Achievement: '+summary.achievement);
   this.put('[data-recommendation]',summary.next?'Recommended: '+missions.find(x=>x.id===summary.next)?.title:'All missions assessed. Review your results.');
-  const save=this.querySelector<HTMLButtonElement>('[data-action="save"]');
-  if(save){save.textContent=this.saving?'Disable browser saving':'Enable browser saving';save.setAttribute('aria-pressed',String(this.saving));}
   const next=this.querySelector<HTMLButtonElement>('[data-action="next"]');if(next)next.disabled=summary.next===null;
   this.querySelectorAll('[data-result]').forEach((node,i)=>{const r=summary.rows[i];node.textContent=r.title+': '+r.objectives+'/3 objectives; '+(r.assessed?(r.correct?'Correct':'Review needed'):'Not assessed');});
   const m=missions[this.selected],s=this.states[m.id];
