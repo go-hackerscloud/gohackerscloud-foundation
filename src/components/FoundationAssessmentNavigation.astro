@@ -1,0 +1,31 @@
+---
+import { foundationModules } from '../data/foundation-modules.mjs';
+// No environment toggle, remote data, identity or assessment endpoint here.
+// The integrated engine must independently authorize all future learner entry.
+---
+<section aria-labelledby="foundation-assessment-navigation" data-foundation-assessment-navigation data-release-status="blocked">
+  <h2 id="foundation-assessment-navigation">Foundation assessment navigation</h2>
+  <p>Integrated Foundation assessments are not yet available. Continue learning with the free module lessons below. This catalogue does not register you, start an exam or record your progress in the Test Engine.</p>
+  <ul class="assessment-module-list">
+    {foundationModules.map(module => (
+      <li data-assessment-module={module.id} data-assessment-status="unavailable">
+        <div class="assessment-module-heading">
+          <strong>Module {module.id} · {module.title}</strong>
+          <span>Assessment unavailable</span>
+        </div>
+        <p>{module.outcome}</p>
+        <a href={module.link} aria-label={`Study Module ${module.id}: ${module.title}`}>Study module <span aria-hidden="true">→</span></a>
+      </li>
+    ))}
+  </ul>
+</section>
+<style>
+  .assessment-module-list { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .75rem; }
+  .assessment-module-list li { margin: 0; min-width: 0; overflow-wrap: anywhere; border: 1px solid var(--sl-color-gray-5); border-radius: .75rem; padding: 1rem; background: var(--sl-color-bg-nav); }
+  .assessment-module-heading { display: flex; flex-direction: column; gap: .25rem; }
+  .assessment-module-heading span { font-size: .85rem; color: var(--sl-color-gray-2); }
+  .assessment-module-list p { font-size: .9rem; }
+  .assessment-module-list a { display: inline-flex; align-items: center; min-height: 44px; gap: .4rem; }
+  .assessment-module-list a:focus-visible { outline: 3px solid var(--sl-color-accent); outline-offset: 3px; }
+  @media (max-width: 640px) { .assessment-module-list { grid-template-columns: minmax(0,1fr); } }
+</style>
