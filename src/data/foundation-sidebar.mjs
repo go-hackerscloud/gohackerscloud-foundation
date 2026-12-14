@@ -20,6 +20,7 @@ const practical=exploreLinks('academy');
 export const foundationSidebar = [
   group('Foundation',[
     link('Foundation Home','/'),
+    link('Foundation Account','/account/'),
     ...learning.filter(item=>item.link!=='/core-it-devops/'),
   ],false),
   group('Learning Tracks',[
