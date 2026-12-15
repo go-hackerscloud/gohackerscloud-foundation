@@ -9,12 +9,16 @@ for(const path of ['dist/index.html','dist/curriculum/index.html']){
  assert.ok(section,path+' account navigation missing');
  assert.match(section,/data-release-status="blocked"/);
  assert.match(section,/All 16 modules remain open without sign-in/);
- assert.deepEqual([...section.matchAll(/\bhref="([^"]+)"/g)].map(m=>m[1]),['/account/','/start-here/','/curriculum/#my-learning']);
+ assert.deepEqual([...section.matchAll(/\bhref="([^"]+)"/g)].map(m=>m[1]),['/account/','/account/#join-free','/start-here/','/curriculum/#my-learning']);
  assert.doesNotMatch(section,/<(?:form|input|button|iframe|script)\b/i);
 }
 const account=html('dist/account/index.html');
 assert.match(account,/href="https:\/\/auth\.gohackerscloud\.com\/api\/foundation\/auth\/login"/);
 assert.match(account,/Public account registration is not yet open/);
+assert.match(account,/href="https:\/\/learn\.gohackerscloud\.com\/l\/31b8400a2e"/);
+assert.match(account,/Registration there is not GHC authentication/);
+assert.match(account,/id="join-free"/);
+assert.match(account,/account activation, an assessment entitlement or an Academy purchase/);
 assert.match(account,/not synced to an account/);
 assert.match(account,/href="\/curriculum\/#my-learning"/);
 assert.ok(sidebarLinks().includes('/account/'));
