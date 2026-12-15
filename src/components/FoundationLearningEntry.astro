@@ -1,0 +1,26 @@
+---
+import {foundationModules} from '../data/foundation-modules.mjs';
+---
+<section class="ghc-learning-entry" aria-labelledby="ghc-learning-entry-heading" data-foundation-learning-entry data-release-status="blocked">
+ <div class="intro"><span>YOUR FOUNDATION LEARNING</span><h2 id="ghc-learning-entry-heading">One learning journey, two different records</h2><p>Keep studying without an account. Your optional study checklist stays on this browser. Verified assessment records will be available only through your authorized account after the controlled release.</p></div>
+ <div class="cards">
+  <article><span class="status">Available now</span><h3>My study progress</h3><p>Review {foundationModules.length} free modules, resume lessons and use your optional local progress controls. No sign-in needed.</p><a href="/curriculum/#my-learning">Open local learning dashboard</a></article>
+  <article><span class="status">Account access not yet open</span><h3>My verified learning record</h3><p>Account-synced history and results are not available yet. GHC Auth is the only destination for secure Foundation account access.</p><a href="https://auth.gohackerscloud.com/api/foundation/auth/login">Check secure account availability</a></article>
+  <article><span class="status">Assessment entry not yet open</span><h3>Practice and assessments</h3><p>Explore the module assessment roadmap. A separate verified assessment entitlement and server-side authorization will be required to start an exam.</p><a href="/about-gohackerscloud/test-engine/#foundation-assessment-navigation">Explore assessment roadmap</a></article>
+ </div>
+ <nav aria-label="Foundation learning account options"><a href="/account/#join-free">Join free</a><a href="/account/">Manage account and sign-out options</a><a href="/curriculum/">Browse all modules</a></nav>
+</section>
+<style>
+.ghc-learning-entry{border:1px solid var(--sl-color-gray-5);border-radius:16px;padding:clamp(1rem,3vw,1.6rem);margin:1.1rem 0;background:var(--sl-color-bg-nav)}
+.intro span,.status{font-size:.75rem;font-weight:750;color:var(--sl-color-accent-high)}
+.ghc-learning-entry h2{margin:.4rem 0;font-size:clamp(1.3rem,2.5vw,1.8rem);line-height:1.3}
+.ghc-learning-entry p{font-size:.9rem;line-height:1.6;color:var(--sl-color-gray-2)}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.75rem;margin:1rem 0}
+.cards article{min-width:0;display:flex;flex-direction:column;gap:.4rem;border:1px solid var(--sl-color-gray-5);border-radius:10px;background:var(--sl-color-bg);padding:.9rem;overflow-wrap:anywhere}
+.cards h3{font-size:1.06rem;line-height:1.35;margin:0!important}
+.cards p{flex:1;margin:.3rem 0}
+.ghc-learning-entry a{display:inline-flex;align-items:center;min-height:44px;font-weight:700;font-size:.85rem;color:var(--sl-color-accent-high)}
+.ghc-learning-entry a:focus-visible{outline:3px solid var(--sl-color-accent);outline-offset:3px}
+.ghc-learning-entry nav{display:flex;flex-wrap:wrap;gap:.5rem 1.2rem}
+@media(max-width:54rem){.cards{grid-template-columns:1fr}}
+</style>
