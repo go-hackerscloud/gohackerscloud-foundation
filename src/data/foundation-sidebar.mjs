@@ -21,6 +21,7 @@ export const foundationSidebar = [
   group('Foundation',[
     link('Foundation Home','/'),
     link('Foundation Account','/account/'),
+    link('My Learning','/my-learning/'),
     ...learning.filter(item=>item.link!=='/core-it-devops/'),
   ],false),
   group('Learning Tracks',[

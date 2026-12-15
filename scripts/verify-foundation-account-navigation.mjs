@@ -9,7 +9,7 @@ for(const path of ['dist/index.html','dist/curriculum/index.html']){
  assert.ok(section,path+' account navigation missing');
  assert.match(section,/data-release-status="blocked"/);
  assert.match(section,/All 16 modules remain open without sign-in/);
- assert.deepEqual([...section.matchAll(/\bhref="([^"]+)"/g)].map(m=>m[1]),['/account/','/account/#join-free','/start-here/','/curriculum/#my-learning']);
+ assert.deepEqual([...section.matchAll(/\bhref="([^"]+)"/g)].map(m=>m[1]),['/account/','/account/#join-free','/start-here/','/my-learning/','/curriculum/#my-learning']);
  assert.doesNotMatch(section,/<(?:form|input|button|iframe|script)\b/i);
 }
 const account=html('dist/account/index.html');
@@ -22,6 +22,19 @@ assert.match(account,/account activation, an assessment entitlement or an Academ
 assert.match(account,/not synced to an account/);
 assert.match(account,/href="\/curriculum\/#my-learning"/);
 assert.ok(sidebarLinks().includes('/account/'));
+assert.ok(sidebarLinks().includes('/my-learning/'));
+assert.match(account,/href="\/my-learning\/"/);
+const learning=html('dist/my-learning/index.html');
+const entry=learning.match(/<section\b[^>]*\bdata-foundation-learning-entry(?:=""|(?=\s|>))[^>]*>[\s\S]*?<\/section>/)?.[0];
+assert.ok(entry,'My Learning entry missing');
+assert.match(entry,/data-release-status="blocked"/);
+assert.match(entry,/Account access not yet open/);
+assert.match(entry,/Assessment entry not yet open/);
+assert.match(entry,/href="https:\/\/auth\.gohackerscloud\.com\/api\/foundation\/auth\/login"/);
+assert.match(entry,/href="\/curriculum\/#my-learning"/);
+assert.match(entry,/href="\/about-gohackerscloud\/test-engine\/#foundation-assessment-navigation"/);
+assert.doesNotMatch(entry,/<(?:script|form|input|button|iframe)\b|https:\/\/test\.gohackerscloud\.com/i);
+assert.doesNotMatch(html('src/components/FoundationLearningEntry.astro'),/<(?:script|form|iframe)\b|\b(?:fetch|localStorage|sendBeacon)\s*\(/);
 for(const m of foundationModules)assert.ok(existsSync('dist'+m.link+'index.html'));
 const component=html('src/components/FoundationAccountNavigation.astro');
 assert.doesNotMatch(component,/<(?:script|form|iframe)\b|\b(?:fetch|localStorage|sendBeacon)\s*\(/);
