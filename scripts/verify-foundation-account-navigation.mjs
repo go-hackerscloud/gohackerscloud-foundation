@@ -39,3 +39,27 @@ for(const m of foundationModules)assert.ok(existsSync('dist'+m.link+'index.html'
 const component=html('src/components/FoundationAccountNavigation.astro');
 assert.doesNotMatch(component,/<(?:script|form|iframe)\b|\b(?:fetch|localStorage|sendBeacon)\s*\(/);
 console.log('PASS: Foundation account navigation, fixed Auth destination, local progress and all 16 public module routes; no activation');
+
+const {renderPreview,validatePreviewEnv,createPreviewHandler}=await import('./foundation-local-learner-preview.mjs');
+assert.throws(()=>validatePreviewEnv({}),/CONFIG_DENIED/);
+assert.throws(()=>validatePreviewEnv({GHC_FOUNDATION_LOCAL_NAV_PREVIEW:'1',GHC_FOUNDATION_ASSESSMENTS_ENABLED:'1',GHC_ACADEMY_ASSESSMENTS_ENABLED:'0',GHC_FOUNDATION_PREVIEW_CERT:'fixture',GHC_FOUNDATION_PREVIEW_KEY:'fixture'}),/CONFIG_DENIED/);
+const preview=renderPreview();
+assert.deepEqual([...preview.matchAll(/href="(https:\/\/[^"]+)"/g)].map(m=>m[1]),['https://auth.ghc.localhost:3443/api/foundation/auth/login','https://test.ghc.localhost:3444/student/lifecycle','https://foundation.gohackerscloud.com/curriculum/']);
+assert.doesNotMatch(preview,/<(?:script|form|input|iframe)\b|\/sso\/start/);
+assert.doesNotMatch(learning,/ghc\.localhost/);
+assert.doesNotMatch(account,/ghc\.localhost/);
+const handler=createPreviewHandler();
+function probe(url,options={}){
+ let status,body;const headers={};
+ handler({url,method:options.method??'GET',headers:{host:'foundation.ghc.localhost:3445',...options.headers},socket:{remoteAddress:options.address??'127.0.0.1'}},{setHeader:(k,v)=>headers[k]=v,writeHead:n=>status=n,end:s=>body=s});
+ return {status,body,headers};
+}
+assert.equal(probe('/my-learning/').status,200);
+assert.equal(probe('/my-learning/').headers['Cache-Control'],'no-store');
+assert.equal(probe('/my-learning/?return=external').status,404);
+assert.equal(probe('/my-learning/',{headers:{host:'foundation.gohackerscloud.com'}}).status,403);
+assert.equal(probe('/my-learning/',{address:'192.0.2.2'}).status,403);
+assert.equal(probe('/my-learning/',{headers:{'x-forwarded-for':''}}).status,403);
+assert.equal(probe('/my-learning/',{method:'POST'}).status,405);
+assert.equal(probe('/../../package.json').status,404);
+console.log('PASS: local staging navigation is fixed, loopback-only, disabled by default and absent from public account/My Learning output');
