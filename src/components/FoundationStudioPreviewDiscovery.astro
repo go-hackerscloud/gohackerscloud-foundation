@@ -1,0 +1,56 @@
+---
+import {missions,tracks} from '../data/foundation-studio-missions.mjs';
+import {studioPreviewRelease} from '../data/foundation-studio-preview-release.mjs';
+const {variant='home'}=Astro.props;
+if(!['home','studio'].includes(variant))throw new Error('Unknown Studio introduction variant');
+if(studioPreviewRelease.publicationAuthorized!==false||studioPreviewRelease.destination!==null||studioPreviewRelease.runtimeAuthorized!==false||studioPreviewRelease.liveCredit!==false)throw new Error('Studio publication requires a separately reviewed integration');
+const home=variant==='home';
+const heading=home?'studio-home-introduction':'studio-workspace-introduction';
+---
+<section class="ghc-studio-discovery" data-studio-discovery={variant} data-release-status={studioPreviewRelease.status} aria-labelledby={heading}>
+ <div class="studio-intro-copy">
+  <span class="studio-intro-kicker">GHC FOUNDATION · PRACTICAL LEARNING</span>
+  {home?<h2 id={heading}>Explore GHC Studio</h2>:<h2 id={heading}>Your next DevSecOps practice experience</h2>}
+  <p>Learn by exploring fictional security evidence, reviewing code and practising remediation decisions. Start with the free Foundation simulations today.</p>
+  <div class="studio-intro-actions">
+   {home?<a href="/studio/" class="studio-intro-primary">Explore GHC Studio preview <span aria-hidden="true">→</span></a>:<a href="#studio-catalogue-heading" class="studio-intro-primary">Explore available simulations <span aria-hidden="true">↓</span></a>}
+   <a href="/curriculum/">Browse free curriculum</a>
+  </div>
+  <dl class="studio-intro-metrics">
+   <div><dt>Available now</dt><dd>{missions.length} simulations</dd></div>
+   <div><dt>Learning tracks</dt><dd>{tracks.length}</dd></div>
+   <div><dt>Access</dt><dd>Free practice</dd></div>
+  </dl>
+ </div>
+ <div class="studio-intro-feature">
+  <span class="studio-intro-kicker">FEATURED · UPCOMING WORKSPACE</span>
+  <h3>LAB-108 · Remediation and Retest</h3>
+  <p>Learn to establish a baseline, review fictional Python, infrastructure and pipeline drafts, practise a remediation, compare synthetic retest results and explain residual risk.</p>
+  <ul><li>Integrated code editor and file explorer</li><li>Bounded synthetic terminal and guided objectives</li><li>Knowledge challenges and unverified evidence export</li></ul>
+  <button type="button" disabled data-studio-launch aria-describedby={heading+'-status'}>Launch Studio workspace — unavailable</button>
+  <p id={heading+'-status'} class="studio-intro-status">Awaiting public HTTPS qualification and release approval. Browser-only practice; no hosted execution, account-synced progress or verified learning credit. No credentials required for the existing simulations.</p>
+ </div>
+</section>
+<style>
+.ghc-studio-discovery{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:1rem;padding:clamp(1rem,3vw,2rem);margin:1.5rem 0 2rem;border-radius:18px;border:1px solid var(--sl-color-gray-5);background:var(--sl-color-bg-nav);color:var(--sl-color-text)}
+.studio-intro-copy,.studio-intro-feature{min-width:0;display:flex;flex-direction:column;gap:.75rem}
+.studio-intro-kicker{font-size:.72rem;letter-spacing:.075em;font-weight:800;color:var(--sl-color-accent-high)}
+.studio-intro-copy h2,.studio-intro-feature h3{line-height:1.3;margin:0!important;overflow-wrap:anywhere}
+.studio-intro-copy p,.studio-intro-feature p,.studio-intro-feature ul{margin:0!important;line-height:1.65;font-size:.9rem}
+.studio-intro-actions{display:flex;flex-wrap:wrap;gap:.7rem;align-items:center}
+.studio-intro-actions a{display:inline-flex;align-items:center;gap:.5rem;min-height:44px;padding:.6rem .85rem;border:1px solid var(--sl-color-gray-5);border-radius:9px;text-decoration:none;font-weight:700;color:var(--sl-color-accent-high)}
+.studio-intro-actions .studio-intro-primary{background:#83e2ef;color:#082539;border-color:#83e2ef}
+.studio-intro-actions a:focus-visible{outline:3px solid var(--sl-color-accent);outline-offset:3px}
+.studio-intro-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem;margin:auto 0 0}
+.studio-intro-metrics div{border:1px solid var(--sl-color-gray-5);padding:.65rem;border-radius:9px;min-width:0;overflow-wrap:anywhere}
+.studio-intro-metrics dt{font-size:.72rem;color:var(--sl-color-gray-2)}
+.studio-intro-metrics dd{margin:0;font-weight:800;font-size:.88rem}
+.studio-intro-feature{border:1px solid #326078;border-radius:13px;padding:clamp(1rem,2vw,1.4rem);background:#0c253b;color:#f8fafc}
+.studio-intro-feature .studio-intro-kicker{color:#91e8f3}
+.studio-intro-feature h3{color:#fff}
+.studio-intro-feature ul{padding-inline-start:1.3rem}
+.studio-intro-feature button{min-height:44px;padding:.65rem;border:1px solid #7b93a6;border-radius:8px;background:#253e54;color:#e5edf5;font:inherit;font-weight:700;cursor:not-allowed}
+.studio-intro-feature .studio-intro-status{font-size:.8rem;color:#dbe9f2}
+@media(max-width:54rem){.ghc-studio-discovery{grid-template-columns:1fr}}
+@media(max-width:32rem){.studio-intro-metrics{grid-template-columns:1fr}.studio-intro-actions{display:grid}}
+</style>
