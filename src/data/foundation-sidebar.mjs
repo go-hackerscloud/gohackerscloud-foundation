@@ -55,7 +55,7 @@ export const foundationSidebar = [
     ]),
   ]),
   group('Practical Learning',[
-    link('GHC Studio','/studio/'),
+    link('GHC Studio · Practice preview','/studio/'),
     group('Academy & GHC Labs',[
       ...practical.filter(item=>item.link==='/ghc-labs/'),
       link('How Labs Work','/ghc-labs/how-it-works/'),
