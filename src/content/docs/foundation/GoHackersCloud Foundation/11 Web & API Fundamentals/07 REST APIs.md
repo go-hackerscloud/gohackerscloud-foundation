@@ -581,6 +581,12 @@ Every API request is authenticated, authorized, processed, and securely returned
 
 ---
 
+---
+
+## Validate business rules before mutation
+
+A request can be valid JSON but violate an application rule. For example, a reservation API may accept an integer seat count only up to the available seats. Validate types, ranges, authorization and relevant business constraints on the server before applying the operation. Reject invalid requests without silently changing the amount; return an appropriate documented client-error response.
+
 # Key Takeaways
 
 After completing this lesson, you should understand:

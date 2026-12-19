@@ -504,6 +504,12 @@ A well-designed IP addressing plan improves scalability, security, and troublesh
 
 ---
 
+---
+
+## Local delivery versus routing
+
+A host consults its routing table to determine the next hop. With a directly connected IPv4 subnet on Ethernet, it normally uses ARP to resolve the destination IPv4 address to a link-layer address. For a remote subnet it normally resolves the selected gateway instead. For example, on a conventional /24 LAN, 198.51.100.20 and 198.51.100.80 are on the same subnet; delivery normally uses the peer address, not the router address. IPv6 uses Neighbor Discovery rather than ARP. Exceptions such as proxy ARP and explicit routes are outside this introductory example.
+
 # Key Takeaways
 
 After completing this lesson, you should understand:

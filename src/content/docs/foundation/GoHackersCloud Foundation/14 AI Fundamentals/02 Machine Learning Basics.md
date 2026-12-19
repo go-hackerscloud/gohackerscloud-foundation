@@ -462,6 +462,12 @@ The ML model analyzes millions of security events each day, helping analysts ide
 
 ---
 
+---
+
+## Training versus held-out evaluation
+
+Suppose a model classifies examples correctly 97% of the time on training data but only 68% on a representative held-out set that was not used for fitting or tuning. Investigate overfitting, possible distribution differences and data quality. Maintain a separate final test set when tuning against validation data. Representative evaluation estimates performance on the intended task; it is not a guarantee of future correctness.
+
 # Key Takeaways
 
 After completing this lesson, you should understand:

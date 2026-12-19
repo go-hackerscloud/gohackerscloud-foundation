@@ -275,3 +275,10 @@ By following this roadmap consistently, you'll build strong technical skills, pr
 ➡️ **Part 4 — Foundation Assessment**
 
 Test your understanding of the Academy Orientation module and confirm that you're ready to begin your first technical learning path.
+
+---
+
+## Review and adjust your plan
+
+At the end of a study cycle, compare outcomes against the objectives. Use feedback to choose a targeted exercise for a weak skill, repeat it, and record the actual result. Keep unfinished work visible instead of treating completion percentages as proof of mastery.
+
