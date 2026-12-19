@@ -623,6 +623,12 @@ This continuous cycle enables rapid delivery while maintaining reliability and s
 
 ---
 
+---
+
+## Verified rollback
+
+Keep previously qualified immutable release artifacts, their digests and compatible configuration. If a release fails acceptance, use the approved rollback process to restore the exact prior artifact, after confirming database and configuration compatibility. Verify digest, health and monitoring. Rebuilding old source is not proof of byte-identical recovery.
+
 # Key Takeaways
 
 After completing this lesson, you should understand:

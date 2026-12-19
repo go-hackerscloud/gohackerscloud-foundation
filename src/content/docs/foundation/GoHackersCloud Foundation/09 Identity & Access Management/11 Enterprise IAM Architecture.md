@@ -557,6 +557,12 @@ A single trusted identity securely provides access across multiple enterprise pl
 
 ---
 
+---
+
+## Workload identity and attribution
+
+Give each service its own identity and only the permissions its function requires. Prefer short-lived credentials where supported and log the authenticated principal with the action and resource. Shared broad credentials obstruct attribution and enlarge the impact of a compromise.
+
 # Key Takeaways
 
 After completing this lesson, you should understand:

@@ -542,6 +542,12 @@ Well-designed functions improve code quality and maintainability.
 
 ---
 
+---
+
+## Test inclusive numeric boundaries
+
+For a function accepting integer quantities from 5 through 12 inclusive, test 4 (reject), 5 (accept), 12 (accept), and 13 (reject). These inputs check both transitions. Also test a typical valid input and unexpected input types; boundary tests alone do not prove the function correct.
+
 # Key Takeaways
 
 After completing this lesson, you should understand:

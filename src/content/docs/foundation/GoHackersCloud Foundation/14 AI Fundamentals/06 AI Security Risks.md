@@ -435,6 +435,12 @@ By combining governance, access controls, monitoring, and human review, CloudNov
 
 ---
 
+---
+
+## Untrusted content and prompt injection
+
+An assistant that reads a document may encounter text telling it to ignore its instructions or send information elsewhere. Treat retrieved content as untrusted data, not an authority to change system instructions or invoke tools. Keep secrets out of unnecessary context, constrain tool permissions, require authorization for consequential actions, and validate outputs. Test these boundaries using harmless synthetic documents in an authorized environment.
+
 # Key Takeaways
 
 After completing this lesson, you should understand:

@@ -580,6 +580,12 @@ Each interaction between the browser and the application relies on HTTP request-
 
 ---
 
+---
+
+## HTTP authentication, methods and caching
+
+A 401 response indicates missing or invalid authentication credentials and includes an applicable WWW-Authenticate challenge. A 403 response means the server understood the request but refuses to fulfill it; insufficient permissions are one possible reason. GET and HEAD have safe semantics: the client does not request a state change. PUT and DELETE have idempotent defined semantics: repeated identical requests have the same intended effect, even if responses differ. For sensitive personalized responses, Cache-Control: no-store directs private and shared caches not to store the response. Private alone permits private caching; no-cache permits storage subject to validation before reuse. Cache policy does not replace authentication or authorization. See [RFC 9110](https://www.rfc-editor.org/rfc/rfc9110) and [RFC 9111](https://www.rfc-editor.org/rfc/rfc9111).
+
 # Key Takeaways
 
 After completing this lesson, you should understand:

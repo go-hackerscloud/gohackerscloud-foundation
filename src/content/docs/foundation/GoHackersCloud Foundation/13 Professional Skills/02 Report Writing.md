@@ -488,6 +488,12 @@ The exercise concerns a **fictional training environment**, not a real cloud acc
 
 ---
 
+---
+
+## From findings to accountable remediation
+
+Record the risk rationale, affected asset, owner, agreed due date and expected verification evidence for each finding. Rank work by risk and dependencies rather than choosing only the easiest fixes. Close a finding after checking evidence of the correction, not merely after receiving a promise.
+
 ## Key Takeaways
 
 After completing this lesson, you should understand:

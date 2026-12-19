@@ -530,6 +530,12 @@ The employee receives only the required access, while every action is recorded f
 
 ---
 
+---
+
+## Scope and enforce expiry
+
+For temporary access, approve the business purpose, limit permissions to the required role or resource, and enforce expiry in the identity or authorization system. Record the owner and verify revocation with an access check; a calendar reminder alone is not enforcement.
+
 # Key Takeaways
 
 After completing this lesson, you should understand:

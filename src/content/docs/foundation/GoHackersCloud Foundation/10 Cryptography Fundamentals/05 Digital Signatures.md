@@ -89,7 +89,7 @@ Digital signatures provide:
 
 ## Authentication
 
-Confirms who signed the information.
+Verifies the signature under a trusted public key. Identity attribution depends on how the key is bound to the signer.
 
 ---
 
@@ -101,13 +101,13 @@ Detects any modification to the data after signing.
 
 ## Non-Repudiation
 
-Prevents the signer from denying they signed the information.
+Supports evidence of signing when the key is reliably attributed and protected; it does not by itself prove intent or prevent disputes.
 
 ---
 
 # How Digital Signatures Work
 
-The signing process combines hashing with asymmetric cryptography.
+A signature algorithm uses a message (or algorithm-defined digest) and private signing key. Signing is not encryption with a private key.
 
 ```text
 Original Document
@@ -122,7 +122,7 @@ Message Digest
 
 ↓
 
-Encrypt Digest with Private Key
+Sign with Private Key (algorithm-defined operation)
 
 ↓
 
@@ -142,25 +142,21 @@ Received Document
 
 ↓
 
-Generate New Hash
+Prepare Message or Digest as Required by Algorithm
 
 ↓
 
-Decrypt Signature using Public Key
-
-↓
-
-Compare Hashes
+Verify Signature with Trusted Public Key and Message
 
 ↓
 
 Valid or Invalid
 ```
 
-If both hashes match:
+If the signature verifies under the chosen algorithm and trusted public key:
 
 - The document has not changed.
-- The signature is authentic.
+- The signature is valid for that key and message; authenticate the key separately.
 
 ---
 
@@ -194,9 +190,9 @@ Public Key
 Verify Signature
 ```
 
-Only the sender's private key can create the signature.
+A valid signature requires access to the private signing key, assuming secure algorithms and key protection.
 
-Anyone with the public key can verify it.
+Anyone with the corresponding public key can verify it; trust in the key is separate.
 
 ---
 
@@ -269,7 +265,7 @@ Organizations protect them using:
 - Smart Cards
 - Secure Key Vaults
 
-If the private key is compromised, signatures can no longer be trusted.
+If a private key is compromised, investigate affected signatures, revoke or rotate the key as appropriate, and use reliable timing and trust evidence to assess earlier signatures.
 
 ---
 
@@ -411,7 +407,7 @@ Generate SHA-256 Hash
 
 ↓
 
-Sign Hash with Private Key
+Sign Message or Digest According to the Signature Algorithm
 
 ↓
 
@@ -455,7 +451,7 @@ After completing this lesson, you should understand:
 
 Digital Signatures are a cornerstone of modern cybersecurity, providing authenticity, integrity, and non-repudiation for digital communications and software.
 
-By combining cryptographic hashing with asymmetric encryption, organizations can securely verify identities, detect tampering, and establish trust across cloud platforms, enterprise applications, DevSecOps pipelines, and internet communications.
+By using digital signature algorithms and trusted key distribution, organizations can securely verify identities, detect tampering, and establish trust across cloud platforms, enterprise applications, DevSecOps pipelines, and internet communications.
 
 Digital signatures are an essential skill for Cloud Security Engineers, Security Architects, DevSecOps Engineers, Software Engineers, IAM Engineers, and cybersecurity professionals responsible for securing modern digital ecosystems.
 
