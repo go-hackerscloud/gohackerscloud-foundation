@@ -654,6 +654,26 @@ Try adding `{"path":"/missing","status":404}`. Predict the result before rerunni
 
 Never paste production customer logs, tokens or passwords into public code examples.
 
+#### Worked example: report incomplete numeric inputs
+
+A fictional support team's approved reporting policy accepts non-negative integer ticket counts and excludes malformed records. The example below counts rejected records separately, instead of substituting zero or silently dropping them.
+
+```python
+records = [5, "unknown", 8, -1, 0]
+total = 0
+rejected = 0
+
+for value in records:
+    if type(value) is int and value >= 0:
+        total += value
+    else:
+        rejected += 1
+
+print(f"Valid ticket total: {total}; rejected records: {rejected}")
+```
+
+The output is `Valid ticket total: 13; rejected records: 2`. A valid zero is included; the string and negative value are counted as rejected. The loop applies the stated validation policy on each iteration. In an actual report, also record the reporting scope and incomplete-input status so users do not mistake a partial total for the complete dataset. If policy does not permit partial reporting, stop and report the validation failure instead. Log safe rejection categories without disclosing sensitive raw inputs. Test valid, malformed, empty and all-rejected inputs.
+
 #### Knowledge check
 
 1. **Why is a status count more useful than printing the whole log?**
