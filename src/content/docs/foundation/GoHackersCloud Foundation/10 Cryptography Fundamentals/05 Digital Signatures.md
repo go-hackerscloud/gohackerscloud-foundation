@@ -449,7 +449,7 @@ After completing this lesson, you should understand:
 
 # Summary
 
-Digital Signatures are a cornerstone of modern cybersecurity, providing authenticity, integrity, and non-repudiation for digital communications and software.
+Digital signatures help verify message or software integrity and authenticity relative to a trusted public key. They can support non-repudiation as evidence when signer identity, key custody, validation and relevant policy are trustworthy; a valid signature alone does not establish a human signer’s intent or eliminate disputes.
 
 By using digital signature algorithms and trusted key distribution, organizations can securely verify identities, detect tampering, and establish trust across cloud platforms, enterprise applications, DevSecOps pipelines, and internet communications.
 
