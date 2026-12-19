@@ -515,7 +515,7 @@ After completing this lesson, you should understand:
 
 The Shared Responsibility Model is one of the most fundamental concepts in cloud computing and cloud security.
 
-Cloud providers secure the underlying infrastructure, while customers remain responsible for securing their operating systems, applications, identities, configurations, and data.
+Cloud providers secure the underlying infrastructure. Responsibilities for operating systems, applications and other service components depend on the service model: customers typically manage guest operating systems in IaaS, while the provider manages the underlying operating system in PaaS and SaaS. Customers retain responsibilities such as appropriate identity and access configuration, data protection, and the settings they control. Consult the responsibility documentation for the specific service.
 
 Understanding these responsibilities helps organizations deploy secure cloud environments, reduce security risks, and maintain regulatory compliance across AWS, Microsoft Azure, and Google Cloud Platform.
 
