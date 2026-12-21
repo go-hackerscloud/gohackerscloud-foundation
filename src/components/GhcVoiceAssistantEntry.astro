@@ -1,0 +1,9 @@
+---
+import GhcVoiceAssistantCard from './GhcVoiceAssistantCard.astro';
+
+// P23.1: production and ordinary preview are hard-disabled. Deliberately
+// no props, environment switch, cookie, browser state, URL or request override.
+// A future release must add a reviewed server-side scoped admission composition.
+const learnerActivationAuthorized = false;
+---
+{learnerActivationAuthorized && <GhcVoiceAssistantCard />}

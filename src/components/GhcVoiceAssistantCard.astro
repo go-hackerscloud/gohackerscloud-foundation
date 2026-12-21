@@ -1,0 +1,58 @@
+---
+// Presentation only. The reserved destination is not a credential or grant.
+// This card is reachable only from the separate qualification fixture in P23.1.
+---
+<section class="ghc-voice-assistant" aria-labelledby="ghc-voice-assistant-title" data-ghc-voice-assistant-entry="qualification-only">
+  <div class="voice-copy">
+    <p class="voice-kicker">Qualification preview · synthetic learners only</p>
+    <h2 id="ghc-voice-assistant-title">GHC AI Learning Assistant</h2>
+    <p>Explore learning guidance in a separate Voice workspace. Voice requires its own authorization; signing in here does not grant Voice access.</p>
+    <p class="voice-note">No production learner access, microphone recording or model workload is enabled in this preview.</p>
+  </div>
+  <a class="voice-action" href="https://voice-ai.ghc.test/" rel="noreferrer" referrerpolicy="no-referrer">Open Voice qualification workspace</a>
+</section>
+<style>
+  .ghc-voice-assistant {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 1rem;
+    box-sizing: border-box;
+    min-width: 0;
+    margin-block: 1.25rem;
+    padding: clamp(1rem, 3vw, 1.6rem);
+    border: 1px solid var(--sl-color-gray-5, #b9cbd9);
+    border-radius: 16px;
+    background: var(--sl-color-bg-nav, #f1f6fa);
+    color: var(--sl-color-text, #162b40);
+  }
+  .voice-copy { min-width: 0; }
+  .voice-kicker { font-size: .78rem; font-weight: 700; margin: 0; }
+  .voice-copy h2 { font-size: clamp(1.2rem, 3vw, 1.65rem); line-height: 1.25; margin: .35rem 0 .6rem; }
+  .voice-copy p { line-height: 1.6; overflow-wrap: anywhere; }
+  .voice-note { font-size: .85rem; }
+  .voice-action {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    box-sizing: border-box;
+    min-height: 44px;
+    max-width: 100%;
+    padding: .65rem 1rem;
+    border-radius: 8px;
+    background: #075270;
+    color: #fff;
+    font-size: .88rem;
+    font-weight: 700;
+    line-height: 1.4;
+    text-align: center;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+  }
+  .voice-action:hover { background: #06425b; text-decoration: underline; }
+  .voice-action:focus-visible { outline: 3px solid #1f88bb; outline-offset: 3px; }
+  @media (max-width: 53rem) {
+    .ghc-voice-assistant { grid-template-columns: minmax(0, 1fr); }
+    .voice-action { justify-self: stretch; }
+  }
+</style>

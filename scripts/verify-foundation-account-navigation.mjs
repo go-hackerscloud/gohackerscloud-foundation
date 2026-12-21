@@ -25,6 +25,8 @@ assert.ok(sidebarLinks().includes('/account/'));
 assert.ok(sidebarLinks().includes('/my-learning/'));
 assert.match(account,/href="\/my-learning\/"/);
 const learning=html('dist/my-learning/index.html');
+for(const page of [learning,account,html('dist/index.html'),html('dist/curriculum/index.html')])assert.doesNotMatch(page,/data-ghc-voice-assistant-entry=|href="https:\/\/voice-ai\.ghc\.test\//i);
+for(const path of ['dist/blocked/index.html','dist/matched/index.html'])assert.equal(existsSync(path),false,path+' fixture leaked into public build');
 const entry=learning.match(/<section\b[^>]*\bdata-foundation-learning-entry(?:=""|(?=\s|>))[^>]*>[\s\S]*?<\/section>/)?.[0];
 assert.ok(entry,'My Learning entry missing');
 assert.match(entry,/data-release-status="blocked"/);

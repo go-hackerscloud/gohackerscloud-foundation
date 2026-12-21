@@ -1,0 +1,36 @@
+---
+import GhcVoiceAssistantEntry from '../../../../src/components/GhcVoiceAssistantEntry.astro';
+import GhcVoiceAssistantCard from '../../../../src/components/GhcVoiceAssistantCard.astro';
+
+export function getStaticPaths() {
+  return [
+    { params: { scenario: 'blocked' }, props: { matched: false } },
+    { params: { scenario: 'matched' }, props: { matched: true } },
+  ];
+}
+
+const { matched } = Astro.props;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex,nofollow,noarchive" />
+    <meta name="referrer" content="no-referrer" />
+    <link rel="icon" href="data:," />
+    <title>GHC Voice entry qualification fixture</title>
+  </head>
+  <body>
+    <main>
+      <h1>Learning workspace fixture</h1>
+      <p>Disposable browser rendering only. No learner data or real Auth session.</p>
+      <GhcVoiceAssistantEntry />
+      {matched && <GhcVoiceAssistantCard />}
+    </main>
+  </body>
+</html>
+<style is:global>
+  body { margin: 0; padding: 1rem; font-family: system-ui, sans-serif; color: #162b40; background: #fff; }
+  main { max-width: 960px; margin-inline: auto; min-width: 0; }
+</style>
