@@ -1,0 +1,34 @@
+name: Voice Assistant native entry qualification
+on:
+  pull_request:
+    paths:
+      - 'src/**'
+      - 'qualification/voice-entry/**'
+      - '.github/workflows/voice-entry-qualification.yml'
+      - 'astro.config.mjs'
+      - 'package*.json'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native-entry:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+      - name: Install existing locked app dependencies
+        run: npm ci --no-audit --no-fund
+      - name: Review inert native mount and product access boundary
+        run: node qualification/voice-entry/verify-source.mjs
+      - name: Build isolated Astro fixture only (not product dist)
+        run: node node_modules/astro/bin/astro.mjs build --config qualification/voice-entry/astro.config.mjs
+      - name: Prepare disposable browser dependency
+        run: |
+          npm install --prefix "$RUNNER_TEMP/ghc-voice-entry-browser" --no-save --ignore-scripts playwright@1.65.2
+          node "$RUNNER_TEMP/ghc-voice-entry-browser/node_modules/playwright/cli.js" install --with-deps chromium
+      - name: Qualify native rendered card on desktop and mobile
+        run: node qualification/voice-entry/browser.mjs "$RUNNER_TEMP/ghc-voice-entry-browser/node_modules/playwright"
